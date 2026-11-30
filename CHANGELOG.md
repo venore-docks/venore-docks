@@ -18,6 +18,14 @@ continuam propagando por merge.
 - `npm run media:migrate-to-filesystem` (`scripts/migrate-media-to-filesystem.mjs`): migra a mídia de uma instância do driver `vercel-blob` para `filesystem` — copia assets e variantes de todos os Blob stores que o banco referencia, com sidecar `.meta.json`, e regrava `media.assets.url` numa transação só quando nada falta. Idempotente, com simulação por padrão.
 - `docs/self-host/coolify.md`: como rodar uma instância fora da Vercel (Coolify), com Postgres e mídia no próprio servidor.
 
+## [0.9.27] - 2026-11-30
+
+### Changed
+- `@venore/plugin-colabora` v1.15.0 → **v1.16.1** (Portal do Colaborador). Sem migration nova (usa as tabelas `colabora.ticket_events`/`ticket_intervals` da v1.13.0).
+  - **Cronômetro de cada etapa registrado** no banco do Colabora (tempo corrido e útil), a partir do histórico do Zammad, a cada leitura da equipe e pelo botão "Atualizar registros".
+  - **Tempos do setor** (gestor/admin, `/colabora/tempos`): tempo por etapa, chamados parados há mais tempo e trabalho por responsável, com filtros de setor, período e horas úteis/corridas.
+  - **"Ver como" com modo "Agir como"** (permissão `colabora.act-as`): ações no Zammad em nome da pessoa, só em chamados com a tag `teste`, com auditoria (`colabora.act-as.*`) e nota interna. `COLABORA_ACT_AS_ALLOW_REAL=1` libera chamados reais.
+
 ## [0.9.26] - 2026-11-30
 
 ### Changed
