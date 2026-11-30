@@ -17,7 +17,7 @@ export function PwaInstallForm({ setting }: { setting: PwaInstallSetting }) {
     <form action={formAction} className="space-y-3">
       <label className="flex items-center gap-2 text-sm text-muted-foreground">
         <input type="checkbox" name="enabled" defaultChecked={setting.enabled} className={checkbox} />
-        Oferecer a instalação do app
+        Mostrar o convite de instalação
       </label>
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         <label className="flex items-center gap-2 text-sm text-muted-foreground">

@@ -7,6 +7,7 @@ import type { BreadcrumbSegmentDefinition } from "@/platform/breadcrumbs/types";
 import type { MediaUsageProvider } from "@/platform/media-usage/types";
 import type { NotificationAlert } from "@/platform/notifications/types";
 import type { BlockRendererComponent } from "@/platform/page-builder/block-renderers";
+import type { InstallableAppContribution } from "@/platform/installable-apps/types";
 
 // Uma função de seed é idempotente por contrato (list-then-skip pelo próprio seed) e devolve o
 // OperationResult<void> padrão — nunca lança para erro esperado.
@@ -59,6 +60,9 @@ export type PluginContributions = {
   // (padrão só "public"), por `match` (patterns da route-table), ordem (order ?? 100, plugin, key)
   // e com timeout/boundary. Na Fase F nenhum consumidor ainda.
   outlets?: PluginOutletContribution[];
+  // Apps instaláveis (PWA) que o plugin oferece (platform/installable-apps): o admin liga, dá nome e ícone em
+  // /admin/settings/apps, e o core publica o manifest nas páginas de `paths`.
+  installableApps?: InstallableAppContribution[];
 };
 
 export type PluginOutletContribution = {

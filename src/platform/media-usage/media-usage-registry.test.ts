@@ -15,6 +15,10 @@ vi.mock("../brand/find-brand-media-usage", () => ({
   findBrandMediaUsage: (...args: unknown[]) => findBrandMediaUsage(...args),
 }));
 
+vi.mock("../installable-apps/find-app-media-usage", () => ({
+  findInstallableAppMediaUsage: async () => [],
+}));
+
 vi.mock("./find-theme-config-media-usage", () => ({
   findThemeConfigMediaUsage: (...args: unknown[]) => findThemeConfigMediaUsage(...args),
 }));

@@ -78,8 +78,8 @@ export function BrandSettingsForm({
           <div className="space-y-1">
             <MediaPickerField name="pwaIconMediaId" label="Ícone do app (PWA)" initialMedia={media.pwaIcon} />
             <p className="text-xs text-muted-foreground">
-              Aparece quando o site é instalado no celular (tela inicial) e como ícone do iOS. Use um PNG quadrado de 512 × 512 px que
-              preencha toda a imagem. Sem ele, usa o ícone do tema e, por fim, o padrão do Venore Docks.
+              Ícone padrão dos apps instaláveis (Configurações → Apps instaláveis) que não têm ícone próprio. Use um PNG quadrado de
+              512 × 512 px que preencha toda a imagem. Sem ele, os apps usam o favicon.
             </p>
           </div>
           <div className="space-y-1">

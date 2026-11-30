@@ -14,6 +14,16 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.28] - 2026-11-30
+
+### Changed
+- **O site deixou de ser instalável (PWA) por padrão.** Agora há **apps instaláveis** (`src/platform/installable-apps/`), configurados em **Configurações → Apps instaláveis** (`/admin/settings/apps`, `settings.manage`): o admin escolhe o que vira app e dá nome, nome curto e ícone a cada um.
+  - Candidatos: **Site inteiro** (core, desligado por padrão), apps que os plugins declaram em `contributions.ts` (`installableApps`, novo no SDK; o Colabora declara `/ext/colabora/app`, ligado por padrão) e **qualquer caminho público** cadastrado à mão (ex.: `/academy`).
+  - Só as páginas de um app ligado têm `<link rel="manifest">` (`/api/apps/<key>/manifest`), `apple-mobile-web-app-capable` e ícone do iOS; prefixo mais longo vence. O ícone é desenhado em PNG 180/192/512 (e maskable) por `/api/apps/<key>/icon` a partir do ícone do app → "Ícone do app (PWA)" da identidade do site → favicon (gerador portado do Colabora).
+  - O convite de instalação (`platform.pwa_install`) só aparece dentro de um app ligado; dispensar/instalar vale por app (o app "site" mantém as chaves antigas do `localStorage`).
+  - `/manifest.webmanifest` continua servido, mas nenhuma página o publica (apps do portal já instalados e o Colabora ≤ v1.16 ainda o leem). Service worker, push e `/offline` não mudam.
+- `@venore/plugin-colabora` v1.16.1 → **v1.17.0**: nome e ícone do app no celular passam para Apps instaláveis.
+
 ### Added
 - `npm run media:migrate-to-filesystem` (`scripts/migrate-media-to-filesystem.mjs`): migra a mídia de uma instância do driver `vercel-blob` para `filesystem` — copia assets e variantes de todos os Blob stores que o banco referencia, com sidecar `.meta.json`, e regrava `media.assets.url` numa transação só quando nada falta. Idempotente, com simulação por padrão.
 - `docs/self-host/coolify.md`: como rodar uma instância fora da Vercel (Coolify), com Postgres e mídia no próprio servidor.

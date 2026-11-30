@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { listRoles } from "@/contexts/rbac";
 import { getSetting } from "@/contexts/settings";
 import {
@@ -85,10 +86,14 @@ export default async function SettingsAdminPage() {
       <MaintenanceForm />
 
       <section className="rounded-panel border border-border bg-card ui-panel-padding-roomy">
-        <h2 className="text-sm font-semibold text-foreground">Instalar app (PWA)</h2>
+        <h2 className="text-sm font-semibold text-foreground">Convite de instalação</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Convite discreto para instalar o portal. Nunca aparece no painel, em formulários, no app já instalado nem na primeira
-          visita da pessoa; depois de dispensado, só volta após o prazo abaixo.
+          Aviso discreto para instalar o app da página. Só aparece nas áreas ligadas em{" "}
+          <Link href="/admin/settings/apps" className="underline">
+            Apps instaláveis
+          </Link>
+          ; nunca no painel, em formulários, no app já instalado nem na primeira visita da pessoa. Depois de dispensado, só volta
+          após o prazo abaixo.
         </p>
         <div className="mt-3">
           <PwaInstallForm setting={pwaInstall} />

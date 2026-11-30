@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Download, Share, X } from "lucide-react";
 import {
+  installStorageKey,
   PWA_DISMISSED_AT_KEY,
   PWA_INSTALLED_KEY,
   PWA_VISITS_KEY,
@@ -11,6 +12,10 @@ import {
   type InstallEnv,
   type PwaInstallSetting,
 } from "@/platform/pwa/install-policy";
+import { findAppForPath } from "@/platform/installable-apps/apps-policy";
+
+// Apps instaláveis ligados (platform/installable-apps), só o que o convite precisa.
+export type InstallPromptApp = { key: string; name: string; paths: string[] };
 
 // Convite de instalação, discreto (pílula no canto), sem render no servidor nem antes da hidratação.
 //  - Chrome/Android/desktop: guarda o `beforeinstallprompt` desta sessão (preventDefault) e oferece "Instalar".
@@ -60,13 +65,25 @@ function isStandalone(): boolean {
   );
 }
 
-export function InstallPrompt({ setting }: { setting: PwaInstallSetting }) {
+export function InstallPrompt({ setting, apps }: { setting: PwaInstallSetting; apps: InstallPromptApp[] }) {
   const pathname = usePathname();
+  const app = findAppForPath(
+    apps.map((item) => ({ ...item, enabled: true })),
+    pathname,
+  );
+  const appKey = app?.key ?? null;
+  const dismissedKey = appKey ? installStorageKey(PWA_DISMISSED_AT_KEY, appKey) : PWA_DISMISSED_AT_KEY;
+  const installedKey = appKey ? installStorageKey(PWA_INSTALLED_KEY, appKey) : PWA_INSTALLED_KEY;
   const [visible, setVisible] = useState(false);
   const [channel, setChannel] = useState<InstallEnv["channel"]>("none");
   const [ready, setReady] = useState(false);
   const deferred = useRef<BeforeInstallPromptEvent | null>(null);
   const visits = useRef(0);
+  // O listener de `appinstalled` é registrado uma vez; lê a chave do app da página atual por ref.
+  const installedKeyRef = useRef(installedKey);
+  useEffect(() => {
+    installedKeyRef.current = installedKey;
+  }, [installedKey]);
 
   useEffect(() => {
     visits.current = countVisit();
@@ -81,7 +98,7 @@ export function InstallPrompt({ setting }: { setting: PwaInstallSetting }) {
       setChannel("native");
     }
     function onInstalled() {
-      writeStorage(PWA_INSTALLED_KEY, "1");
+      writeStorage(installedKeyRef.current, "1");
       deferred.current = null;
       setChannel("none");
       setVisible(false);
@@ -97,37 +114,38 @@ export function InstallPrompt({ setting }: { setting: PwaInstallSetting }) {
 
   useEffect(() => {
     if (!ready) return;
-    const dismissedRaw = Number(readStorage(PWA_DISMISSED_AT_KEY));
+    const dismissedRaw = Number(readStorage(dismissedKey));
     const show = shouldShowInstall({
       setting,
+      appKey,
       pathname,
       isMobileViewport: window.matchMedia("(max-width: 1023px)").matches,
       standalone: isStandalone(),
-      installed: readStorage(PWA_INSTALLED_KEY) === "1",
+      installed: readStorage(installedKey) === "1",
       dismissedAt: Number.isFinite(dismissedRaw) && dismissedRaw > 0 ? dismissedRaw : null,
       now: Date.now(),
       visitCount: visits.current,
       channel,
     });
     setVisible(show);
-  }, [ready, channel, pathname, setting]);
+  }, [ready, channel, pathname, setting, appKey, dismissedKey, installedKey]);
 
   useEffect(() => {
     if (!visible) return;
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        writeStorage(PWA_DISMISSED_AT_KEY, String(Date.now()));
+        writeStorage(dismissedKey, String(Date.now()));
         setVisible(false);
       }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible]);
+  }, [visible, dismissedKey]);
 
   if (!visible) return null;
 
   function dismiss() {
-    writeStorage(PWA_DISMISSED_AT_KEY, String(Date.now()));
+    writeStorage(dismissedKey, String(Date.now()));
     setVisible(false);
   }
 
@@ -139,10 +157,10 @@ export function InstallPrompt({ setting }: { setting: PwaInstallSetting }) {
     try {
       await event.prompt();
       const choice = await event.userChoice;
-      if (choice.outcome === "accepted") writeStorage(PWA_INSTALLED_KEY, "1");
-      else writeStorage(PWA_DISMISSED_AT_KEY, String(Date.now()));
+      if (choice.outcome === "accepted") writeStorage(installedKey, "1");
+      else writeStorage(dismissedKey, String(Date.now()));
     } catch {
-      writeStorage(PWA_DISMISSED_AT_KEY, String(Date.now()));
+      writeStorage(dismissedKey, String(Date.now()));
     }
     setChannel("none");
   }

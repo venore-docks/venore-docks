@@ -1,0 +1,38 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/contexts/media", () => ({ getMediaAssetUrls: vi.fn() }));
+vi.mock("@/platform/brand/get-brand-config", () => ({ getBrandConfig: vi.fn() }));
+vi.mock("@/platform/theme-rendering/document-model", () => ({ resolveDocumentModel: vi.fn() }));
+
+import { composeAppManifest } from "./app-manifest";
+import { resolveInstallableApps, siteAppCandidate } from "./apps-policy";
+
+const [site] = resolveInstallableApps([siteAppCandidate()], { apps: { site: { enabled: true } }, custom: [] }, "FEM");
+
+describe("composeAppManifest", () => {
+  it("monta nome, id, escopo, cores e icones do app", () => {
+    const manifest = composeAppManifest({ app: site, background: "#112233", locale: "pt-BR", dir: "ltr", iconVersion: "v1" });
+    expect(manifest).toMatchObject({
+      name: "FEM",
+      short_name: "FEM",
+      id: "/",
+      start_url: "/",
+      scope: "/",
+      display: "standalone",
+      background_color: "#112233",
+      lang: "pt-BR",
+    });
+    expect(manifest.icons?.map((icon) => icon.src)).toEqual([
+      "/api/apps/site/icon?size=192&v=v1&bg=%23112233",
+      "/api/apps/site/icon?size=512&v=v1&bg=%23112233",
+      "/api/apps/site/icon?size=512&v=v1&maskable=1&bg=%23112233",
+    ]);
+    expect(manifest.shortcuts).toBeUndefined();
+  });
+  it("inclui atalhos e omite cor sem fundo", () => {
+    const app = { ...site, shortcuts: [{ name: "Novo", url: "/novo" }] };
+    const manifest = composeAppManifest({ app, background: null, locale: "pt-BR", dir: "ltr", iconVersion: "v1" });
+    expect(manifest.background_color).toBeUndefined();
+    expect(manifest.shortcuts?.[0]).toMatchObject({ name: "Novo", short_name: "Novo", url: "/novo" });
+  });
+});

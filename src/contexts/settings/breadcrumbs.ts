@@ -8,4 +8,9 @@ export const settingsBreadcrumbSegments: BreadcrumbSegmentDefinition[] = [
     segments: ["admin", "settings", "brand"],
     label: "Identidade do site",
   }),
+  staticBreadcrumbSegment({
+    key: "settings.apps",
+    segments: ["admin", "settings", "apps"],
+    label: "Apps instaláveis",
+  }),
 ];

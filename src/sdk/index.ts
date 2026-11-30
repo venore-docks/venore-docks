@@ -22,6 +22,7 @@ export { isPluginActive } from "@/platform/plugin-engine/is-plugin-active";
 export { importActivePluginBarrel } from "@/platform/plugin-engine/import-plugin-barrel";
 export type { PluginManifest } from "@/platform/plugin-engine/manifest-schema";
 export type { PluginContributions, PluginSeedFn, PluginOutletContribution } from "@/platform/plugin-engine/plugin-contributions";
+export type { InstallableAppContribution, InstallableAppShortcut } from "@/platform/installable-apps/types";
 // Outlets do tema v8 (spec §2.8) — o plugin declara em PluginContributions.outlets.
 export { THEME_OUTLET_NAMES } from "@/contexts/themes/contracts/v8/outlets";
 export type { ThemeOutletName, OutletRenderContext } from "@/contexts/themes/contracts/v8/outlets";

@@ -4,6 +4,7 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "@/components/ui/sonner";
 import { ServiceWorkerRegistrar } from "@/components/pwa/service-worker-registrar";
 import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { readInstallableApps } from "@/platform/installable-apps/read-apps";
 import { readPwaInstallSetting } from "@/platform/pwa/read-install-setting";
 import { ThemeDomSync } from "@/components/theme-dom-sync";
 import { resolveThemeMetadataDefaults } from "@/platform/seo/metadata-defaults";
@@ -32,7 +33,14 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [doc, requestHeaders, pwaInstall] = await Promise.all([resolveDocumentModel(), headers(), readPwaInstallSetting()]);
+  const [doc, requestHeaders, pwaInstall, installableApps] = await Promise.all([
+    resolveDocumentModel(),
+    headers(),
+    readPwaInstallSetting(),
+    readInstallableApps(),
+  ]);
+  // Convite de instalação só dentro de um app ligado em /admin/settings/apps (platform/installable-apps).
+  const installPromptApps = installableApps.filter((app) => app.enabled).map(({ key, name, paths }) => ({ key, name, paths }));
   // Nonce da CSP gerado por request em src/proxy.ts — o script inline do next-themes (evita o
   // flash de tema) precisa dele pra rodar quando a política estiver em "enforce".
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
@@ -72,7 +80,7 @@ export default async function RootLayout({
           {children}
           <Toaster />
           <ServiceWorkerRegistrar />
-          <InstallPrompt setting={pwaInstall} />
+          <InstallPrompt setting={pwaInstall} apps={installPromptApps} />
         </ThemeProvider>
       </body>
     </html>

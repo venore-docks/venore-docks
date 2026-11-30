@@ -2,6 +2,7 @@ import { findCmsMediaUsage } from "@/contexts/cms";
 import { PLUGIN_CONTRIBUTIONS } from "@/plugins/contributions";
 import { getPluginRegistrationReport } from "../plugin-engine/register-plugins";
 import { findBrandMediaUsage } from "../brand/find-brand-media-usage";
+import { findInstallableAppMediaUsage } from "../installable-apps/find-app-media-usage";
 import { findSpeechMediaUsageReferences } from "./find-speech-media-usage";
 import { findThemeConfigMediaUsage } from "./find-theme-config-media-usage";
 import type { MediaUsageProvider, MediaUsageReference } from "./types";
@@ -15,6 +16,8 @@ const CORE_PROVIDERS: Record<string, MediaUsageProvider> = {
   themes: findThemeConfigMediaUsage,
   // MP3 gerado pela leitura em voz alta (contexts/speech).
   speech: findSpeechMediaUsageReferences,
+  // Ícone de app instalável (platform/installable-apps, /admin/settings/apps).
+  installableApps: findInstallableAppMediaUsage,
 };
 
 // Providers de plugin: vêm de src/plugins/*/contributions.ts (campo `mediaUsageResolver`),

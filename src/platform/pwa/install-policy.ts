@@ -4,6 +4,12 @@ export const PWA_INSTALL_SETTING_KEY = "platform.pwa_install";
 export const PWA_DISMISSED_AT_KEY = "pwa-install-dismissed-at";
 export const PWA_INSTALLED_KEY = "pwa-installed";
 export const PWA_VISITS_KEY = "pwa-visit-count";
+
+// Dispensar/instalar vale por app: dispensar o convite do site não esconde o do Colabora. O app "site" usa as
+// chaves antigas, então quem já dispensou/instalou o portal continua sem ver o convite.
+export function installStorageKey(base: string, appKey: string): string {
+  return appKey === "site" ? base : `${base}:${appKey}`;
+}
 export const PWA_DEFAULT_COOLDOWN_DAYS = 30;
 export const PWA_MAX_COOLDOWN_DAYS = 365;
 
@@ -37,6 +43,9 @@ export function isInstallBlockedPath(pathname: string): boolean {
 
 export type InstallEnv = {
   setting: PwaInstallSetting;
+  // App instalável (platform/installable-apps) ao qual a página pertence; null = página fora de app, nunca
+  // mostra (o site não é mais instalável por padrão).
+  appKey: string | null;
   pathname: string;
   isMobileViewport: boolean;
   standalone: boolean;
@@ -50,7 +59,7 @@ export type InstallEnv = {
 
 export function shouldShowInstall(env: InstallEnv): boolean {
   const { setting } = env;
-  if (!setting.enabled || env.channel === "none") return false;
+  if (!setting.enabled || env.channel === "none" || !env.appKey) return false;
   if (env.isMobileViewport ? !setting.mobile : !setting.desktop) return false;
   if (env.standalone || env.installed) return false;
   if (isInstallBlockedPath(env.pathname)) return false;

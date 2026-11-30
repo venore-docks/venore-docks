@@ -23,4 +23,15 @@ export const settingsAdminNavigationItems: AdminNavItemDefinition[] = [
     order: 30,
     requiredPermission: "settings.manage",
   },
+  {
+    key: "settings.apps",
+    label: "Apps instaláveis",
+    icon: "smartphone",
+    href: "/admin/settings/apps",
+    groupKey: "platform",
+    groupLabel: "Plataforma",
+    groupOrder: 10,
+    order: 35,
+    requiredPermission: "settings.manage",
+  },
 ];

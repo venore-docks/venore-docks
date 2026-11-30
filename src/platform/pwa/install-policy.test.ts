@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isInstallBlockedPath, parsePwaInstallSetting, PWA_INSTALL_DEFAULTS, shouldShowInstall, type InstallEnv } from "./install-policy";
+import { installStorageKey, isInstallBlockedPath, parsePwaInstallSetting, PWA_INSTALL_DEFAULTS, shouldShowInstall, type InstallEnv } from "./install-policy";
 
 const DAY = 86_400_000;
 const base: InstallEnv = {
   setting: PWA_INSTALL_DEFAULTS,
+  appKey: "site",
   pathname: "/",
   isMobileViewport: true,
   standalone: false,
@@ -20,6 +21,7 @@ describe("shouldShowInstall", () => {
     expect(show({})).toBe(true);
     expect(show({ channel: "ios" })).toBe(true);
   });
+  it("nao mostra fora de um app instalavel ligado", () => expect(show({ appKey: null })).toBe(false));
   it("nao mostra sem evento nem iOS", () => expect(show({ channel: "none" })).toBe(false));
   it("nao mostra standalone ou ja instalado", () => {
     expect(show({ standalone: true })).toBe(false);
@@ -47,6 +49,10 @@ describe("parsePwaInstallSetting / isInstallBlockedPath", () => {
     expect(parsePwaInstallSetting(null)).toEqual(PWA_INSTALL_DEFAULTS);
     expect(parsePwaInstallSetting({ cooldownDays: -3 }).cooldownDays).toBe(30);
     expect(parsePwaInstallSetting({ enabled: false, cooldownDays: 7 })).toMatchObject({ enabled: false, cooldownDays: 7 });
+  });
+  it("chave de armazenamento por app (site mantem a antiga)", () => {
+    expect(installStorageKey("pwa-installed", "site")).toBe("pwa-installed");
+    expect(installStorageKey("pwa-installed", "colabora.app")).toBe("pwa-installed:colabora.app");
   });
   it("bloqueia por segmento", () => expect(isInstallBlockedPath("/admin/x")).toBe(true));
 });

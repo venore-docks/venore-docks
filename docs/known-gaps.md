@@ -62,3 +62,8 @@ continua sendo a lista geral, derivada da leitura do código:
   o block `birthdays-month-list` já foi implementado e revisado — ver `docs/issues.md` G6). O
   plugin mora hoje em repositório próprio; detalhado com contexto e dependências em
   `docs/issues.md`.
+- **Apps instaláveis com o mesmo escopo `/`** (`platform/installable-apps`, v0.9.28): todo app usa `scope: "/"`
+  (para o login não abrir barra de endereço). Com mais de um app ligado no mesmo domínio, cada um tem `id` próprio,
+  mas no Android um link do site pode abrir no app instalado "errado". Escopo por app exigiria login dentro do
+  escopo de cada app. Também: navegação client-side entre um app e outro troca o manifest pelo `<head>` do Next, e
+  o `beforeinstallprompt` pode só reaparecer após recarregar a página.
