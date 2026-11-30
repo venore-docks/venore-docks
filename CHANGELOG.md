@@ -18,6 +18,15 @@ continuam propagando por merge.
 - `npm run media:migrate-to-filesystem` (`scripts/migrate-media-to-filesystem.mjs`): migra a mídia de uma instância do driver `vercel-blob` para `filesystem` — copia assets e variantes de todos os Blob stores que o banco referencia, com sidecar `.meta.json`, e regrava `media.assets.url` numa transação só quando nada falta. Idempotente, com simulação por padrão.
 - `docs/self-host/coolify.md`: como rodar uma instância fora da Vercel (Coolify), com Postgres e mídia no próprio servidor.
 
+## [0.9.26] - 2026-11-30
+
+### Changed
+- `@venore/plugin-colabora` v1.14.0 → **v1.15.0** (Portal do Colaborador). Sem migration nova.
+  - **O papel é do chamado, não da conta**: quem abriu o chamado e não é o responsável é solicitante nele (admin, gestor de outro setor ou agente), sem painel de equipe; só acompanha e, em Concluído, aprova, pede ajustes ou rejeita.
+  - **Prioridade e "Mudar estado manualmente" só do gestor/admin**, na tela e no servidor (tempo previsto e prazo já eram).
+  - **Cronômetro por etapa** (tempo corrido, do histórico do Zammad): gestor vê todas as etapas e o total, responsável só as do trabalho dele, solicitante nenhuma.
+  - Aviso de prazo vencido; ícones do Próximo passo pelo destino da ação (Pausar deixa de herdar a lupa).
+
 ## [0.9.25] - 2026-11-27
 
 ### Changed
