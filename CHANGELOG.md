@@ -14,6 +14,13 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.30] - 2026-11-30
+
+### Changed
+- `@venore/plugin-colabora` v1.18.0 → **v1.18.1** (Portal do Colaborador). Sem migration nova.
+  - Chamados com a tag `teste` ficam fora dos números e gráficos do Início do gestor e dos Tempos do setor (continuam nas listas).
+  - Filtro de setores em uma linha no Início, nos Tempos do setor e na Fila: setores principais com "+N" e subsetores do escolhido numa segunda linha (`?area=` para o setor inteiro).
+
 ## [0.9.29] - 2026-11-30
 
 ### Changed
