@@ -14,6 +14,14 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.29] - 2026-11-30
+
+### Changed
+- `@venore/plugin-colabora` v1.17.0 → **v1.18.0** (Portal do Colaborador). Sem migration nova.
+  - **Início do gestor com gráficos** (shadcn/Recharts): filtros de setor, período (7/30/90 dias) e horas úteis/corridas; números de aguardando decisão, prazo vencido, entraram × finalizados e tempo até finalizar; gráficos de entraram × finalizados, prazos, tempo por etapa (gargalo em destaque) e carga por agente; lista "Precisa de você".
+  - **Fila** ganha o filtro de prazo (`?prazo=`).
+  - Registro do histórico cobre encerrados dos últimos 90 dias e registros desatualizados; a leitura da equipe no Zammad virou uma só.
+
 ## [0.9.28] - 2026-11-30
 
 ### Changed
