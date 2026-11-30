@@ -14,6 +14,17 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.33] - 2026-11-30
+
+### Added
+- Notificação push com **ícone próprio**: `WebPushPayload.icon` (mesma origem; o `public/sw.js` ignora outra origem e cai no ícone padrão) e `installableAppIconUrl(key, size)` em `@venore/plugin-sdk/web-push` (ícone do app instalável ligado).
+- `PushToggle` ganhou `variant`: `"card"` (padrão, o de antes), `"nav"` (linha no formato de item do menu principal) e `"icon"` (só o sino, para cabeçalho de app).
+
+### Changed
+- `@venore/plugin-colabora` v1.19.1 → **v1.20.0** (Portal do Colaborador). **Migration nova** (`colabora.push_state`), aplicada no deploy.
+  - **Avisos push**: "Ativar avisos" no pé do menu principal (outlet `rail.bottom`) e sino no cabeçalho do app. Solicitante: mudança de estado e resposta da equipe; responsável: atribuição, resposta do solicitante e nota interna. Ninguém é avisado do que ele mesmo fez.
+  - Vem das escritas do portal e do **webhook do Zammad** (`POST /api/colabora/webhook/zammad`, HMAC SHA1 com `COLABORA_WEBHOOK_SECRET`). Exige as chaves VAPID no ambiente; configuração no README do plugin.
+
 ## [0.9.32] - 2026-11-30
 
 ### Changed

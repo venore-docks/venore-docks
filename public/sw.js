@@ -80,7 +80,16 @@ self.addEventListener("fetch", (event) => {
 });
 
 // ---- Push notifications -------------------------------------------------------------------------
-// Payload esperado (contexts/web-push): { title, body, url?, tag? }.
+// Payload esperado (contexts/web-push): { title, body, url?, tag?, icon? }. `icon` só da mesma origem.
+function sameOriginPath(value, fallback) {
+  try {
+    const url = new URL(value, self.location.origin);
+    return url.origin === self.location.origin ? url.pathname + url.search : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 self.addEventListener("push", (event) => {
   let data = {};
   try {
@@ -89,10 +98,11 @@ self.addEventListener("push", (event) => {
     data = { title: "Nova notificação", body: event.data ? event.data.text() : "" };
   }
   const title = data.title || "Nova notificação";
+  const icon = data.icon ? sameOriginPath(data.icon, "/icons/icon-192.png") : "/icons/icon-192.png";
   event.waitUntil(
     self.registration.showNotification(title, {
       body: data.body || "",
-      icon: "/icons/icon-192.png",
+      icon,
       badge: "/icons/icon-192.png",
       tag: data.tag || undefined,
       data: { url: data.url || "/" },

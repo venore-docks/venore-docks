@@ -24,7 +24,11 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
 
 type State = "unsupported" | "loading" | "off" | "on" | "denied";
 
-export function PushToggle() {
+// "card": bloco com texto e botão (padrão). "nav": linha no formato de item do menu principal (main-nav / gaveta do
+// celular). "icon": só o sino, para cabeçalho de app.
+export type PushToggleVariant = "card" | "nav" | "icon";
+
+export function PushToggle({ variant = "card" }: { variant?: PushToggleVariant } = {}) {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
 
@@ -106,6 +110,48 @@ export function PushToggle() {
   }
 
   if (state === "loading" || state === "unsupported") return null;
+
+  const label = state === "on" ? "Avisos ativados" : state === "denied" ? "Avisos bloqueados" : "Ativar avisos";
+  const hint =
+    state === "on"
+      ? "Avisos ativados neste aparelho. Toque para desativar."
+      : state === "denied"
+        ? "Avisos bloqueados nas configurações do navegador."
+        : "Receber avisos neste aparelho.";
+  const onClick = state === "on" ? disable : state === "off" ? enable : undefined;
+  const Icon = state === "on" ? Bell : BellOff;
+
+  if (variant === "icon") {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={busy || !onClick}
+        aria-label={hint}
+        title={hint}
+        aria-pressed={state === "on"}
+        className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+      >
+        <Icon className={state === "on" ? "size-5 text-primary" : "size-5"} aria-hidden="true" />
+      </button>
+    );
+  }
+
+  if (variant === "nav") {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={busy || !onClick}
+        title={hint}
+        aria-pressed={state === "on"}
+        className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-start text-sm text-muted-foreground outline-none ui-motion-base hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
+      >
+        <Icon className={state === "on" ? "size-4 shrink-0 text-primary" : "size-4 shrink-0"} aria-hidden="true" />
+        <span className="truncate">{label}</span>
+      </button>
+    );
+  }
 
   return (
     <div className="flex items-center justify-between gap-3 rounded-panel border border-border bg-card p-3 text-sm">
