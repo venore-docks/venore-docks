@@ -14,6 +14,12 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.32] - 2026-11-30
+
+### Changed
+- `@venore/plugin-colabora` v1.19.0 → **v1.19.1** (Portal do Colaborador). Sem migration nova.
+  - Carregamento mais claro: barra no topo da página, conteúdo esmaecido e traço na base do link clicado; cliques repetidos ficam bloqueados até a próxima tela (a trava solta sozinha após 10 s).
+
 ## [0.9.31] - 2026-11-30
 
 ### Changed
