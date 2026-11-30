@@ -14,6 +14,13 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.31] - 2026-11-30
+
+### Changed
+- `@venore/plugin-colabora` v1.18.1 → **v1.19.0** (Portal do Colaborador). Sem migration nova.
+  - Tempo e prazo ao vivo na tela do chamado (equipe): tempo previsto consumido só em Em andamento (horas úteis), contagem do prazo de entrega, aviso de risco.
+  - "Agora no setor" no Início do gestor e na página do agente; Fila e listas com prazo e previsto ao vivo; Fila ordena por "Prazo estourando". Telas do gestor atualizam a cada 60 s.
+
 ## [0.9.30] - 2026-11-30
 
 ### Changed
