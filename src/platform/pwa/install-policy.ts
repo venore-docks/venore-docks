@@ -63,8 +63,8 @@ export function shouldShowInstall(env: InstallEnv): boolean {
   if (env.isMobileViewport ? !setting.mobile : !setting.desktop) return false;
   if (env.standalone || env.installed) return false;
   if (isInstallBlockedPath(env.pathname)) return false;
-  // Quem acabou de logar (1ª visita da sessão do navegador) só vê o convite a partir da 2ª visita.
-  if (env.visitCount < 2) return false;
-  if (env.dismissedAt !== null && env.now - env.dismissedAt < setting.cooldownDays * 86_400_000) return false;
+  // Rota de app instalável (appKey definido): o convite aparece em toda visita, sem contador de visitas nem
+  // cooldown; dispensar só o esconde até a próxima carga da página. Só "instalado" ou "já aberto como app"
+  // (checados acima) o calam.
   return true;
 }

@@ -27,15 +27,15 @@ describe("shouldShowInstall", () => {
     expect(show({ standalone: true })).toBe(false);
     expect(show({ installed: true })).toBe(false);
   });
-  it("respeita cooldown de 30 dias apos dispensar", () => {
-    expect(show({ dismissedAt: 100 * DAY - 29 * DAY })).toBe(false);
+  it("em rota de app nao ha cooldown depois de dispensar", () => {
+    expect(show({ dismissedAt: 100 * DAY - 29 * DAY })).toBe(true);
     expect(show({ dismissedAt: 100 * DAY - 31 * DAY })).toBe(true);
   });
   it("nao mostra em /admin, formularios e chamados", () => {
     for (const pathname of ["/admin", "/admin/plugins", "/chamados/novo", "/login"]) expect(show({ pathname })).toBe(false);
     expect(show({ pathname: "/administracao" })).toBe(true);
   });
-  it("espera a 2a visita", () => expect(show({ visitCount: 1 })).toBe(false));
+  it("aparece ja na 1a visita", () => expect(show({ visitCount: 1 })).toBe(true));
   it("respeita configuracao (desligado, so mobile, so desktop, cooldown 0)", () => {
     expect(show({ setting: { ...PWA_INSTALL_DEFAULTS, enabled: false } })).toBe(false);
     expect(show({ setting: { ...PWA_INSTALL_DEFAULTS, mobile: false } })).toBe(false);

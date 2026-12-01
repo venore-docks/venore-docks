@@ -14,6 +14,11 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.34] - 2026-12-01
+
+### Changed
+- Convite de instalação em **rota de app** (Apps instaláveis, ex.: Colabora) aparece já na 1ª visita e em toda visita: sem contador de visitas e sem cooldown depois de dispensar (dispensar esconde só até a próxima carga). Só "já instalado" ou aberto como app o esconde. Fora de rota de app, nada mudou (não há convite).
+
 ## [0.9.33] - 2026-11-30
 
 ### Added
