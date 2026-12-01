@@ -14,6 +14,12 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.37] - 2026-12-01
+
+### Changed
+- `@venore/plugin-colabora` v1.22.0 → **v1.23.0** (Portal do Colaborador). Sem migration nova.
+  - Dicas de autoatendimento na abertura do chamado, configuradas no Zammad por setor: campo booleano `dica_*` ("… Resolveu?"). Com Sim, o chamado é registrado já resolvido (`resolvido_na_abertura`) e um gatilho do Zammad o encerra; fica fora das contas do gestor. Setor sem campos `dica_*` não muda.
+
 ## [0.9.36] - 2026-12-01
 
 ### Changed
