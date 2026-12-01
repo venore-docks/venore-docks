@@ -14,6 +14,15 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.35] - 2026-12-01
+
+### Added
+- `@venore/plugin-planner` **v0.1.0** (novo, MIT), ligado na instância `portal-colaborador`. Planners com tarefas por etapa, quadro e cronograma; schema próprio `planner` (a migration roda ao instalar em `/admin/plugins`). Sem item no menu principal: a equipe entra pela aba Planner do Colabora; sem o Colabora, `/planner`.
+
+### Changed
+- `@venore/plugin-colabora` v1.20.0 → **v1.21.0** (Portal do Colaborador). Sem migration nova.
+  - Com o Planner ativo: aba Planner para a equipe (portal e app) e seção Planner dentro do chamado. Dependência opcional nos dois sentidos (`importActivePluginBarrel`).
+
 ## [0.9.34] - 2026-12-01
 
 ### Changed
