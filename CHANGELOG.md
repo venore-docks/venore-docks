@@ -14,6 +14,16 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.36] - 2026-12-01
+
+### Changed
+- `@venore/plugin-colabora` v1.21.0 → **v1.22.0** (Portal do Colaborador). Sem migration nova.
+  - Início do gestor e Tempos do setor: o histórico só conta chamados que a pessoa enxerga no Zammad, e "Finalizados" sai do mesmo conjunto de "Entraram". Corrige médias infladas por intervalos órfãos de testes e o "1 × 19".
+  - Nova tela Administração › Colabora › Chamados de teste (setores, tags, título "TESTE", exceções por número, "incluir testes nas contas").
+
+### Fixed
+- `package-lock.json` resolvia `@venore/plugin-colabora` para a v1.20.0 (`a7f45cb`) mesmo com o `package.json` pedindo a v1.21.0: o deploy seguia sem a aba Planner. Agora resolve a tag v1.22.0 (`16839ec`).
+
 ## [0.9.35] - 2026-12-01
 
 ### Added
