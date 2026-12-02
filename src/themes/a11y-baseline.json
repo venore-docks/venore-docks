@@ -7,8 +7,7 @@
     "footer/dark/accent/background",
     "footer/light/accent/background",
     "header/dark/accent/background",
-    "header/light/accent/background",
-    "rail/dark/accent/background"
+    "header/light/accent/background"
   ],
   "druids": [
     "content/dark/accent/background",
