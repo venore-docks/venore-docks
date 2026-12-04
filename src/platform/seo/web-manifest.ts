@@ -62,7 +62,7 @@ export function composeWebManifest(input: {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    orientation: "portrait",
+    orientation: "any",
     // Splash e barra do app com a mesma cor de chrome do viewport (modo claro: o manifest só tem
     // uma cor).
     background_color: input.colors.light,

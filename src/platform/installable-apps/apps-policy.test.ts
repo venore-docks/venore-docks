@@ -3,6 +3,7 @@ import {
   customAppCandidate,
   findAppForPath,
   manifestIdFor,
+  manifestScopeFor,
   normalizeAppPath,
   parseInstallableAppsSetting,
   resolveInstallableApps,
@@ -91,4 +92,9 @@ describe("caminhos e apps cadastrados", () => {
 it("id do manifest e a pagina inicial sem query", () => {
   expect(manifestIdFor("/ext/colabora/app?origem=pwa")).toBe("/ext/colabora/app");
   expect(manifestIdFor("/")).toBe("/");
+  // Escopo: o caminho do app (mais longo) que contém a página inicial; nenhum = "/".
+  expect(manifestScopeFor({ startUrl: "/ext/colabora/app?origem=pwa", paths: ["/ext/colabora/app"] })).toBe("/ext/colabora/app");
+  expect(manifestScopeFor({ startUrl: "/academy/cursos", paths: ["/academy", "/academy/cursos"] })).toBe("/academy/cursos");
+  expect(manifestScopeFor({ startUrl: "/", paths: ["/"] })).toBe("/");
+  expect(manifestScopeFor({ startUrl: "/outra", paths: ["/academy"] })).toBe("/");
 });

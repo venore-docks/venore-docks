@@ -14,6 +14,15 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.42] - 2026-12-04
+
+### Fixed
+- **Apps instaláveis voltam a ser apps separados** (ex.: Portal e Colabora no mesmo tablet). Três causas:
+  - Toda página publicava `/manifest.webmanifest` (id e scope `/`): o arquivo-convenção `src/app/manifest.ts` faz o Next injetar esse `<link rel="manifest">` em toda página, e metadata de arquivo vence o `manifest` que `installable-apps/app-head.ts` declarava. A URL agora é um route handler comum (`src/app/manifest.webmanifest/route.ts`), ainda servido para apps já instalados, e cada página publica só o manifest do app dela (`/api/apps/<key>/manifest`). Teste de regressão em `src/app/manifest-convention.test.ts`.
+  - `scope` do manifest de cada app = o caminho do app que contém a página inicial (Colabora: `/ext/colabora/app`; Site inteiro continua `/`), não mais `/` para todos (`manifestScopeFor`). O `id` não muda: quem já instalou continua com o mesmo app. Fora do escopo (ex.: `/login`), o app mostra a barrinha do navegador e volta à janela do app depois.
+  - Ícone do app (`/api/apps/<key>/icon`) desenhado com sharp a partir da mídia lida pelo storage, em qualquer tamanho de origem, sem canal alfa. Antes, `next/og` recebia a imagem original buscada pela própria URL do site (limite de 2 MB) e, com o "Ícone do app (PWA)" de 4500×4500, caía no ícone padrão do core.
+- `orientation` `portrait` → `any` nos manifests (tablet em paisagem).
+
 ## [0.9.37] - 2026-12-01
 
 ### Changed

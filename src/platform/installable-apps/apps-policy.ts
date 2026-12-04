@@ -163,6 +163,18 @@ export function manifestIdFor(startUrl: string): string {
   return path;
 }
 
+// Escopo do manifest = o caminho do app que contém a página inicial (o mais longo), não "/". Com "/" em todos, o
+// Chrome no Android tratava um app de plugin (ex.: Colabora, /ext/colabora/app) como página do app do site — os
+// dois não ficavam instalados como apps separados. Sem barra final: "/ext/colabora/app" cobre
+// "/ext/colabora/app?origem=pwa", que "/ext/colabora/app/" não cobriria. Fora do escopo (ex.: /login), o app abre a
+// página com a barrinha do navegador por cima e volta à janela do app quando a navegação retorna ao escopo.
+export function manifestScopeFor(app: { startUrl: string; paths: string[] }): string {
+  const startPath = manifestIdFor(app.startUrl);
+  const containing = app.paths.filter((path) => pathBelongsTo(startPath, path));
+  if (containing.length === 0) return "/";
+  return containing.reduce((longest, path) => (path.length > longest.length ? path : longest));
+}
+
 // ---- Edição (usada pelas actions de /admin/settings/apps) ----------------------------------------------
 
 export function withAppOverride(setting: InstallableAppsSetting, key: string, override: InstallableAppOverride): InstallableAppsSetting {

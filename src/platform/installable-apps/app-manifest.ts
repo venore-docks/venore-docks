@@ -4,7 +4,7 @@ import { getBrandConfig } from "@/platform/brand/get-brand-config";
 import { resolveDocumentModel } from "@/platform/theme-rendering/document-model";
 import { resolveThemeChromeColors } from "@/platform/seo/theme-color";
 import { documentPaletteChoice } from "@/platform/seo/viewport";
-import { manifestIdFor } from "./apps-policy";
+import { manifestIdFor, manifestScopeFor } from "./apps-policy";
 import { iconVersion } from "./icon-source";
 import type { ResolvedInstallableApp } from "./types";
 
@@ -47,11 +47,10 @@ export function composeAppManifest(input: {
     dir: input.dir,
     id: manifestIdFor(app.startUrl),
     start_url: app.startUrl,
-    // Escopo "/" de propósito: login e o resto do site ficam no mesmo domínio; com escopo menor, o navegador
-    // abriria uma barra de endereço por cima do app ao passar pelo login.
-    scope: "/",
+    scope: manifestScopeFor(app),
     display: "standalone",
-    orientation: "portrait",
+    // "any": tablet em paisagem (quiosque das professoras) e celular em retrato.
+    orientation: "any",
     ...(app.categories.length > 0 ? { categories: app.categories } : {}),
     ...(background ? { background_color: background, theme_color: background } : {}),
     icons: [
