@@ -3,9 +3,12 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   instancesDir,
+  keyFromPackageName,
   loadInstanceManifest,
   parseInstanceManifest,
+  readInstalledPackageKey,
   readInstanceName,
+  selectInstancePackageEntries,
   selectInstancePackages,
 } from "../../scripts/lib/instance-packages";
 
@@ -32,7 +35,39 @@ describe("selectInstancePackages (VENORE_INSTANCE)", () => {
 
   it("pacote listado que não está no package.json é erro", () => {
     const instance = { name: "x", manifest: { plugins: ["broadcast"], themes: [] } };
-    expect(() => selectInstancePackages("plugin", deps, instance)).toThrow(/@venore\/plugin-broadcast/);
+    expect(() => selectInstancePackages("plugin", deps, instance)).toThrow(/"broadcast"/);
+  });
+});
+
+describe("key != nome do pacote (venore.key)", () => {
+  const renamed = {
+    "@venore/plugin-fem-vagas-emprego": "github:venore-docks/venore-plugin-fem-vagas-emprego#v2.0.0",
+    "@venore/plugin-disc": "github:venore-docks/venore-plugin-disc#v0.2.0",
+  };
+  const keyOf = (pkg: string) => (pkg === "@venore/plugin-fem-vagas-emprego" ? "vagas" : pkg.slice("@venore/plugin-".length));
+
+  it("instância lista a key; seleção devolve o pacote renomeado", () => {
+    const instance = { name: "x", manifest: { plugins: ["vagas"], themes: [] } };
+    expect(selectInstancePackageEntries("plugin", renamed, instance, keyOf)).toEqual([
+      { pkg: "@venore/plugin-fem-vagas-emprego", key: "vagas" },
+    ]);
+  });
+
+  it("sem resolver, cai na convenção do nome", () => {
+    expect(selectInstancePackageEntries("plugin", renamed, null).map((entry) => entry.key)).toEqual([
+      "disc",
+      "fem-vagas-emprego",
+    ]);
+  });
+
+  it("dois pacotes com a mesma key é erro", () => {
+    const both = { ...renamed, "@venore/plugin-vagas": "github:x#v1" };
+    expect(() => selectInstancePackageEntries("plugin", both, null, keyOf)).toThrow(/mesma key "vagas"/);
+  });
+
+  it("keyFromPackageName tira só o prefixo do tipo", () => {
+    expect(keyFromPackageName("plugin", "@venore/plugin-fem-planner")).toBe("fem-planner");
+    expect(keyFromPackageName("theme", "@venore/theme-aurora")).toBe("aurora");
   });
 });
 
@@ -67,7 +102,12 @@ describe("instances/*.json do repositório", () => {
 
   it.each(names)("%s só lista pacotes do package.json", (name) => {
     const instance = { name, manifest: loadInstanceManifest(root, name) };
-    expect(() => selectInstancePackages("plugin", hostDeps, instance)).not.toThrow();
-    expect(() => selectInstancePackages("theme", hostDeps, instance)).not.toThrow();
+    // key de cada pacote lida do package.json instalado (venore.key), como no codegen.
+    expect(() =>
+      selectInstancePackages("plugin", hostDeps, instance, (pkg) => readInstalledPackageKey(root, "plugin", pkg)),
+    ).not.toThrow();
+    expect(() =>
+      selectInstancePackages("theme", hostDeps, instance, (pkg) => readInstalledPackageKey(root, "theme", pkg)),
+    ).not.toThrow();
   });
 });

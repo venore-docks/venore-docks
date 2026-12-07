@@ -8,6 +8,8 @@ description: Corrige ou evolui um plugin (venore-plugin-*) ou tema (venore-theme
 ## 1. Onde está o código
 - Fonte: `../venore-plugin-<nome>` ou `../venore-theme-<nome>` (repo irmão do core; `.claude/settings.json` já dá
   acesso a `../`). Sem o clone: `git clone https://github.com/venore-docks/venore-<tipo>-<nome>.git ../venore-<tipo>-<nome>`.
+- `<nome>` é o do pacote/repo, que pode diferir da key do plugin: `venore-plugin-fem-transmissao` tem key
+  `broadcast` (`"venore": { "key": ... }` no `package.json`). Admin, URLs, permissions e schema usam a key.
 - **Nunca edite `node_modules/@venore/*`**: é cópia instalada, some no próximo `npm ci`.
 - Leia o `CLAUDE.md` do repo do pacote antes de mexer (não carrega sozinho daqui): tem as armadilhas daquele
   pacote. Commits e branch vão **no repo do pacote**, não no core.

@@ -17,6 +17,8 @@ import { resolveInstancePackages } from "./scripts/lib/instance-packages";
 // está de fato instalado é o que garante um resultado que significa alguma coisa.
 function pluginTestIncludes(): string[] {
   const root = fileURLToPath(new URL(".", import.meta.url));
+  // Nome do pacote, não a key: o repo-irmão segue o pacote (`@venore/plugin-fem-aniversariantes`
+  // mora em ../venore-plugin-fem-aniversariantes, mesmo implementando a key "birthdays").
   const pluginNames = resolveInstancePackages(root, "plugin").packages.map((name) => name.replace("@venore/plugin-", ""));
   // Repo-irmão em disco (desenvolvimento do plugin) tem prioridade; sem ele (CI, checkout só do
   // core), roda os testes que o próprio pacote instalado em node_modules publica.

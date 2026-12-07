@@ -20,7 +20,10 @@ env **`VENORE_INSTANCE`**:
   instâncias, com **uma versão por pacote** (`git+https://...#vX.Y.Z`), válida para todas. Um
   único `package-lock.json`, `npm ci` determinístico.
 - `instances/<nome>.json` lista as chaves que aquela instância usa —
-  `{ "plugins": ["disc"], "themes": ["nestpro", "academy"] }` (chave sem o prefixo do pacote).
+  `{ "plugins": ["disc"], "themes": ["nestpro", "academy"] }`. A chave é o nome do pacote sem o
+  prefixo, a menos que o `package.json` do pacote declare outra em `"venore": { "key": "..." }` —
+  caso dos plugins renomeados: `@venore/plugin-fem-transmissao` tem key `broadcast`, e é a key
+  (nunca o nome do pacote) que vai em `instances/*.json`, URLs, permissions, schema e migrations.
 - `scripts/lib/instance-packages.ts` filtra as deps pela instância; `gen-plugin-registry.ts`,
   `gen-theme-registry.ts` e `vitest.plugins.config.ts` só enxergam o subconjunto. Só o registro
   gerado decide bundle, rotas, contribuições e migrations — pacote instalado fora da instância

@@ -7,10 +7,10 @@ import {
   testResults,
   testTeamMembers,
   testTeams,
-} from "@venore/plugin-tests/database/schema";
+} from "@venore/plugin-fem-testes-vocacionais/database/schema";
 
 // Migração ÚNICA da base de produção do NestPro (nestpro/db/schema.ts) para o schema novo do
-// plugin @venore/plugin-tests (módulo DISC). Não roda como parte do install do plugin (run-plugin-migrations.ts)
+// plugin @venore/plugin-fem-testes-vocacionais (módulo DISC). Não roda como parte do install do plugin (run-plugin-migrations.ts)
 // — é uma ferramenta operacional de site, de uso único, por isso mora em scripts/ do core (só o
 // core pode importar @/contexts/auth/database/schema direto; um plugin nunca pode).
 //

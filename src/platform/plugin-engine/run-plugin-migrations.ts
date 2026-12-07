@@ -9,6 +9,7 @@ import { db } from "@/infrastructure/database/client";
 import { beginOperation, endOperation } from "@/observability";
 import type { OperationResult } from "@/shared/types";
 import { PLUGIN_REGISTRY } from "@/plugins/registry";
+import { PLUGIN_PACKAGES } from "@/plugins/plugin-keys.generated";
 
 // Deriva o schema de tracking a partir da key quando o manifesto não declara: "-" -> "_" e
 // sufixo "_migrations" (ex: "enrollment-dashboard" -> "enrollment_dashboard_migrations"). É o
@@ -47,10 +48,12 @@ export async function runPluginMigrations(pluginKey: string): Promise<OperationR
     kind: "write",
   });
 
-  // O plugin é um pacote npm `@venore/plugin-<key>`; a árvore de migrations vem junto no pacote
-  // (`exports["./migrations/*"]`). Roda em Node no install — resolve direto no node_modules do
-  // host (require.resolve com specifier dinâmico quebraria o bundle do turbopack).
-  const pluginPackageDir = path.join(process.cwd(), "node_modules", "@venore", `plugin-${pluginKey}`);
+  // O plugin é um pacote npm (nome em PLUGIN_PACKAGES, gerado — pode diferir da key, ex:
+  // "@venore/plugin-fem-aniversariantes" para "birthdays"); a árvore de migrations vem junto no
+  // pacote (`exports["./migrations/*"]`). Roda em Node no install — resolve direto no node_modules
+  // do host (require.resolve com specifier dinâmico quebraria o bundle do turbopack).
+  const pluginPackage = PLUGIN_PACKAGES[pluginKey] ?? `@venore/plugin-${pluginKey}`;
+  const pluginPackageDir = path.join(process.cwd(), "node_modules", ...pluginPackage.split("/"));
   const migrationsFolder = path.resolve(pluginPackageDir, manifest.migrationsPath);
   const migrationsSchema = resolveMigrationsSchema(pluginKey, manifest.migrationsSchema);
   const migrationsTable = manifest.migrationsTable ?? "__drizzle_migrations";

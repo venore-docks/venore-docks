@@ -3,7 +3,8 @@
 // predev / prebuild / pretypecheck / pretest.
 //
 // MODELO DE PACOTE (docs/plugins-repos-separados-plano.md): cada plugin é um pacote npm
-// `@venore/plugin-<key>` listado nas `dependencies` do package.json do venore-docks. O codegen
+// `@venore/plugin-<nome>` listado nas `dependencies` do package.json do venore-docks (nome = key,
+// salvo quando o pacote declara outra key em `venore.key` — ver abaixo). O codegen
 // descobre os plugins instalados a partir dessas deps e resolve os subpaths que cada pacote
 // expõe (`./manifest`, `./route-table`, `./contributions`, `./contributions-client`). Um plugin
 // não instalado simplesmente não entra — nenhum import fixo pra quebrar o build.
@@ -39,11 +40,16 @@ function canResolve(spec: string): boolean {
 // package.json do venore-docks -> deps @venore/plugin-* (menos o SDK), filtradas pela instância
 // (VENORE_INSTANCE + instances/<nome>.json; vazio = todas, scripts/lib/instance-packages.ts). Só
 // as que resolvem de fato (npm install já rodou / pacote presente).
-const { instance, packages: instancePackages } = resolveInstancePackages(ROOT, "plugin");
-const pluginPackages = instancePackages.filter((dep) => canResolve(`${dep}/manifest`));
+//
+// key != nome do pacote: o pacote declara a key em `"venore": { "key": ... }` no package.json (ex:
+// "@venore/plugin-fem-aniversariantes" -> "birthdays"); sem o campo, key = nome sem o prefixo.
+// Imports usam o pacote; nomes de export, chaves dos registros e PLUGIN_KEYS usam a key.
+const { instance, entries } = resolveInstancePackages(ROOT, "plugin");
+const pluginEntries = entries.filter((entry) => canResolve(`${entry.pkg}/manifest`));
 
-const keys = pluginPackages.map((dep) => dep.slice("@venore/plugin-".length));
-const pkgFor = (key: string) => `@venore/plugin-${key}`;
+const keys = pluginEntries.map((entry) => entry.key);
+const packageByKey = new Map(pluginEntries.map((entry) => [entry.key, entry.pkg]));
+const pkgFor = (key: string) => packageByKey.get(key) as string;
 
 const routeKeys = keys.filter((key) => canResolve(`${pkgFor(key)}/route-table`));
 const contributionKeys = keys.filter((key) => canResolve(`${pkgFor(key)}/contributions`));
@@ -84,7 +90,15 @@ const clientContributionsRegistry =
   `\n};\n`;
 
 // Módulo folha — sem imports. Consumido por observability/origin-registry.ts (muito central).
-const pluginKeys = HEADER + `export const PLUGIN_KEYS: string[] = [${keys.map((k) => `"${k}"`).join(", ")}];\n`;
+// PLUGIN_PACKAGES: key -> nome do pacote npm, para quem precisa achar a pasta do pacote em
+// node_modules (platform/plugin-engine/run-plugin-migrations.ts).
+const pluginKeys =
+  HEADER +
+  `export const PLUGIN_KEYS: string[] = [${keys.map((k) => `"${k}"`).join(", ")}];\n\n` +
+  `export const PLUGIN_PACKAGES: Record<string, string> = {\n` +
+  keys.map((key) => `  "${key}": "${pkgFor(key)}",`).join("\n") +
+  (keys.length > 0 ? "\n" : "") +
+  `};\n`;
 
 // key -> loader preguiçoso do barrel do pacote. Usado por importActivePluginBarrel (dep opcional
 // cross-plugin). Plugin ausente não tem entrada.
