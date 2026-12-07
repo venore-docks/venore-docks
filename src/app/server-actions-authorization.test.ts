@@ -259,7 +259,8 @@ describe("Server Actions sem sessão", () => {
     expect(files.length).toBeGreaterThan(10);
   });
 
-  it.each(files.map((file) => [path.relative(SRC_ROOT, file), file]))(
+  // Separador sempre "/": no Windows path.relative devolve "\" e o id não casaria com PUBLIC_ACTIONS.
+  it.each(files.map((file) => [path.relative(SRC_ROOT, file).split(path.sep).join("/"), file]))(
     "%s does not write anything for an anonymous caller",
     async (relative, file) => {
       const mod = (await import(file)) as Record<string, unknown>;

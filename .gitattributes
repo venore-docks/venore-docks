@@ -1,0 +1,3 @@
+# Texto sempre em LF no disco, inclusive no Windows (core.autocrlf=true convertia para CRLF e quebrava
+# os testes que leem frontmatter e os snapshots de paridade). Binários são detectados pelo `auto`.
+* text=auto eol=lf
