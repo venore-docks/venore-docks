@@ -14,6 +14,12 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.43] - 2026-12-07
+
+### Changed
+- **Instalação de app por página própria, sem aviso flutuante.** Nova rota pública `/instalar/<key>` (grupo `(auth)`, sem login) para qualquer app instalável — do core, de um plugin (`contributions.installableApps`) ou cadastrado em `/admin/settings/apps`. Publica o manifest do app da URL, oferece o botão nativo quando o navegador entrega `beforeinstallprompt` e, senão, o passo a passo (Android: menu ⋮; iOS: Compartilhar). App desligado ou inexistente = 404. Instala mesmo quando a página do app exige login (ex.: `/instalar/colabora.app`).
+- O convite flutuante de instalação (`src/components/pwa/install-prompt.tsx`) saiu do layout raiz. O admin de apps mostra o link `/instalar/<key>` de cada app ligado. A configuração "aviso de instalação" de `/admin/settings` fica sem efeito.
+
 ## [0.9.42] - 2026-12-04
 
 ### Fixed

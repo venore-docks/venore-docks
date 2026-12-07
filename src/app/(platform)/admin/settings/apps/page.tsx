@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { getMediaAsset } from "@/contexts/media";
 import { getSettingsPageData } from "@/platform/admin-shell/get-settings-page-data";
 import { readInstallableApps } from "@/platform/installable-apps/read-apps";
@@ -48,11 +47,8 @@ export default async function InstallableAppsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Apps instaláveis</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
           Escolha o que pode ser instalado no celular ou no computador como app (PWA), com nome e ícone próprios. Só as páginas de um app
-          ligado oferecem a instalação; o resto do site abre no navegador. O aviso discreto de instalação segue as regras de{" "}
-          <Link href="/admin/settings" className="underline">
-            Configurações
-          </Link>
-          .
+          ligado oferecem a instalação; o resto do site abre no navegador. O site não mostra aviso de instalação: compartilhe o
+          endereço <code className="rounded bg-muted px-1 py-0.5 text-xs">/instalar/&lt;app&gt;</code> (público, sem login) de cada app abaixo.
         </p>
       </div>
 

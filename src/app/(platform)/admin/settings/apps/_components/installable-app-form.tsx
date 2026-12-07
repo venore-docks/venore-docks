@@ -46,6 +46,14 @@ export function InstallableAppForm({ app }: { app: InstallableAppRow }) {
             {app.enabled ? " · instalável" : ""}
           </p>
           {app.description && <p className="mt-1 text-sm text-muted-foreground">{app.description}</p>}
+          {app.enabled && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Link de instalação (público):{" "}
+              <a href={`/instalar/${encodeURIComponent(app.key)}`} target="_blank" rel="noreferrer" className="underline">
+                /instalar/{app.key}
+              </a>
+            </p>
+          )}
         </div>
         <a href={app.startUrl} target="_blank" rel="noreferrer" className="text-sm text-muted-foreground hover:underline">
           Abrir
