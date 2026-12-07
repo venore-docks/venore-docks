@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToReadableStream } from "react-dom/server.edge";
 import { JSDOM } from "jsdom";
 import type { ReactNode } from "react";
@@ -59,6 +59,12 @@ async function renderPage(search: Record<string, string>): Promise<Document> {
   const { default: Page } = await import("./page");
   return render(await Page({ searchParams: Promise.resolve(search) }));
 }
+
+// Import frio da página (kit + registro + todos os renderers) leva mais que o testTimeout com a suíte
+// inteira em paralelo; carrega uma vez fora do primeiro teste.
+beforeAll(async () => {
+  await import("./page");
+}, 120_000);
 
 beforeEach(() => {
   gate.granted = true;
