@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { BREADCRUMB_PATHNAME_HEADER } from "@/platform/breadcrumbs/pathname-header";
+import { INSTALL_PATH_HEADER, INSTALL_QUERY_PARAM, installPagePath } from "@/platform/installable-apps/apps-policy";
 import { buildCspHeaders, generateNonce, resolveCspMode } from "@/platform/security/content-security-policy";
 import { stripInboundThemeHeaders } from "@/platform/theme-preview/strip-inbound-theme-headers";
 
@@ -27,7 +28,17 @@ export function proxy(request: NextRequest) {
     requestHeaders.set(name, value);
   }
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  // 4. Instalação de app dentro do escopo do manifest (platform/installable-apps, installEntryUrl): `<escopo>?instalar=<key>`
+  //    é servido pela página /instalar/<key>, com a URL do navegador ainda no escopo do app.
+  requestHeaders.delete(INSTALL_PATH_HEADER);
+  const installKey = request.nextUrl.searchParams.get(INSTALL_QUERY_PARAM);
+  let response: NextResponse;
+  if (installKey) {
+    requestHeaders.set(INSTALL_PATH_HEADER, request.nextUrl.pathname);
+    response = NextResponse.rewrite(new URL(installPagePath(installKey), request.url), { request: { headers: requestHeaders } });
+  } else {
+    response = NextResponse.next({ request: { headers: requestHeaders } });
+  }
   for (const [name, value] of Object.entries(csp.response)) {
     response.headers.set(name, value);
   }

@@ -4,7 +4,7 @@ import { getBrandConfig } from "@/platform/brand/get-brand-config";
 import { resolveDocumentModel } from "@/platform/theme-rendering/document-model";
 import { resolveThemeChromeColors } from "@/platform/seo/theme-color";
 import { documentPaletteChoice } from "@/platform/seo/viewport";
-import { manifestIdFor, manifestScopeFor } from "./apps-policy";
+import { manifestIdFor, manifestScopeFor, manifestUrlFor } from "./apps-policy";
 import { iconVersion } from "./icon-source";
 import type { ResolvedInstallableApp } from "./types";
 
@@ -48,6 +48,9 @@ export function composeAppManifest(input: {
     id: manifestIdFor(app.startUrl),
     start_url: app.startUrl,
     scope: manifestScopeFor(app),
+    // O próprio app como "app relacionado": a página de instalação (no escopo) pergunta ao Chrome, via
+    // navigator.getInstalledRelatedApps(), se ele já está instalado e então oferece abrir/atualizar em vez de instalar.
+    related_applications: [{ platform: "webapp", url: manifestUrlFor(app.key) }],
     display: "standalone",
     // "any": tablet em paisagem (quiosque das professoras) e celular em retrato.
     orientation: "any",

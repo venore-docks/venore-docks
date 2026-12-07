@@ -14,6 +14,14 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.44] - 2026-12-07
+
+### Fixed
+- **Botão "Instalar" no Android em `/instalar/<key>`.** O Chrome no Android só instala (e só dispara `beforeinstallprompt`) a partir de uma página dentro do escopo do manifest, e `/instalar/<key>` fica fora do escopo de qualquer app de plugin ("Não é possível instalar o app"). Agora a página redireciona para `<escopo>?instalar=<key>` (ex.: `/ext/colabora/app?instalar=colabora.app`) e o `proxy.ts` reescreve essa URL de volta para a página de instalação: o navegador fica no escopo do app, sem login (a página do app em si não é renderizada). App com escopo `/` (o site) continua instalando direto de `/instalar/site`. O caminho real chega à página pelo header `x-venore-install-path`, gravado só pelo proxy (valor vindo de fora é descartado). Vale para qualquer app instalável.
+
+### Added
+- **"Atualizar app" quando o app já está instalado.** O manifest de cada app se declara em `related_applications` (`platform: "webapp"`); a página de instalação pergunta ao Chrome (`navigator.getInstalledRelatedApps()`) e, se o app já estiver no aparelho, troca "Instalar" por "Atualizar app": reinstala o service worker e limpa o cache do navegador. Nome e ícone novos o Chrome aplica ao abrir o app. Sem essa detecção (outros navegadores), o link "Já tem o app instalado? Atualizar" faz o mesmo.
+
 ## [0.9.43] - 2026-12-07
 
 ### Changed

@@ -15,3 +15,18 @@ describe("proxy — headers x-venore-theme-* (spec §6)", () => {
     expect(forwarded).toContain("x-breadcrumb-pathname");
   });
 });
+
+describe("proxy — instalação de app dentro do escopo (?instalar=<key>)", () => {
+  it("reescreve <escopo>?instalar=<key> para /instalar/<key> e grava o caminho real", () => {
+    const response = proxy(new NextRequest("https://site.test/ext/colabora/app?instalar=colabora.app"));
+    expect(response.headers.get("x-middleware-rewrite")).toBe("https://site.test/instalar/colabora.app");
+    expect(response.headers.get("x-middleware-request-x-venore-install-path")).toBe("/ext/colabora/app");
+    expect(response.headers.get("content-security-policy") ?? response.headers.get("content-security-policy-report-only")).toBeTruthy();
+  });
+
+  it("sem ?instalar não reescreve e descarta o header de caminho vindo do cliente", () => {
+    const response = proxy(new NextRequest("https://site.test/instalar/colabora.app", { headers: { "x-venore-install-path": "/ext/colabora/app" } }));
+    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(response.headers.get("x-middleware-request-x-venore-install-path")).toBeNull();
+  });
+});

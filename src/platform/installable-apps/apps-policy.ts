@@ -212,3 +212,20 @@ export function withoutCustomApp(setting: InstallableAppsSetting, key: string): 
 export function manifestUrlFor(key: string): string {
   return `/api/apps/${encodeURIComponent(key)}/manifest`;
 }
+
+// ---- Página de instalação dentro do escopo -----------------------------------------------------------------
+// O Chrome no Android só instala (e só dispara `beforeinstallprompt`) a partir de uma página DENTRO do escopo do
+// manifest. /instalar/<key> fica fora do escopo de qualquer app de plugin, então ela redireciona para
+// `<escopo>?instalar=<key>` e o proxy reescreve essa URL de volta para /instalar/<key>: o navegador continua no
+// escopo do app, sem login (a página do app em si nunca é renderizada), e quem responde é a página de instalação.
+export const INSTALL_QUERY_PARAM = "instalar";
+// Caminho real pedido pelo navegador, gravado só pelo proxy (header vindo de fora é removido lá).
+export const INSTALL_PATH_HEADER = "x-venore-install-path";
+
+export function installPagePath(key: string): string {
+  return `/instalar/${encodeURIComponent(key)}`;
+}
+
+export function installEntryUrl(app: { key: string; startUrl: string; paths: string[] }): string {
+  return `${manifestScopeFor(app)}?${INSTALL_QUERY_PARAM}=${encodeURIComponent(app.key)}`;
+}

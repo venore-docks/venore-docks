@@ -5,7 +5,7 @@ vi.mock("@/platform/brand/get-brand-config", () => ({ getBrandConfig: vi.fn() })
 vi.mock("@/platform/theme-rendering/document-model", () => ({ resolveDocumentModel: vi.fn() }));
 
 import { composeAppManifest } from "./app-manifest";
-import { resolveInstallableApps, siteAppCandidate } from "./apps-policy";
+import { installEntryUrl, resolveInstallableApps, siteAppCandidate } from "./apps-policy";
 
 const [site] = resolveInstallableApps([siteAppCandidate()], { apps: { site: { enabled: true } }, custom: [] }, "FEM");
 
@@ -42,6 +42,11 @@ describe("composeAppManifest", () => {
     expect(portal).toMatchObject({ id: "/", scope: "/", orientation: "any" });
     // A página inicial (com query) fica dentro do escopo.
     expect(String(app.start_url).startsWith(String(app.scope))).toBe(true);
+    // Declara a si mesmo como app relacionado: a página de instalação detecta o app já instalado e oferece atualizar.
+    expect(app.related_applications).toEqual([{ platform: "webapp", url: "/api/apps/colabora.app/manifest" }]);
+    // A entrada de instalação fica no escopo do manifest (o Android só instala de dentro dele).
+    expect(installEntryUrl(colabora)).toBe("/ext/colabora/app?instalar=colabora.app");
+    expect(installEntryUrl(colabora).startsWith(String(app.scope))).toBe(true);
   });
   it("inclui atalhos e omite cor sem fundo", () => {
     const app = { ...site, shortcuts: [{ name: "Novo", url: "/novo" }] };
