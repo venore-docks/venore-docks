@@ -269,9 +269,10 @@ dez vezes o de uma com 50 mil. Nas sessões medidas em out/2026, reler contexto 
   sessão continua amanhã".
 - **Effort pela tarefa:** medium para bump, doc, ajuste de teste e fix pequeno; high para feature; xhigh só para
   arquitetura nova ou bug que resistiu a uma tentativa.
-- **Bump de plugin/tema não precisa de sessão longa.** Use a skill `bump-plugin` numa sessão curta (medium); para
-  iterar num plugin, aponte o core para o clone local (`npm pkg set "dependencies.@venore/plugin-X=file:../venore-plugin-X"`,
-  sem commitar) e só faça bump no marco.
+- **Plugin/tema se trabalha daqui, no repo irmão `../venore-<tipo>-<nome>`** (nunca em `node_modules/@venore/*`):
+  skill `trabalhar-em-plugin` (triagem, teste contra o core), depois `publicar-plugin` (versão, tag) e `bump-plugin`
+  (sessão curta, medium). Para iterar, `file:../venore-plugin-X` sem commitar — e, como `.npmrc` tem
+  `install-links=true` (cópia, não link), reinstale o pacote antes de cada validação.
 - **Anexe só os repositórios que vão mudar.** Para consultar outro, use o subagente `explorador` ou leia o arquivo
   pontual pelo GitHub.
 - **Busca ampla e log grande vão para subagente** (`.claude/agents/explorador.md`, `leitor-de-ci.md`): só a
