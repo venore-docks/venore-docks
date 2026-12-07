@@ -44,6 +44,9 @@ vi.mock("@/platform/plugin-engine/get-active-plugin-keys", () => ({ getActivePlu
 vi.mock("@/contexts/rbac", () => ({ authorizeActor: async () => ({ authorized: true }) }));
 vi.mock("@/platform/theme-engine/activate-theme", () => ({ activateTheme: writes.activateTheme }));
 vi.mock("@/platform/theme-engine/activate-color-palette", () => ({ activateColorPalette: writes.activateColorPalette }));
+// A galeria renderiza todo bloco core com defaultData, inclusive "Publicações recentes", que lê
+// sessão + CMS no banco. Teste unitário não tem banco: o bloco vira nada (como com feed vazio).
+vi.mock("@/platform/page-builder/entry-feed/entry-feed-block", () => ({ EntryFeedBlock: () => null }));
 
 async function render(node: ReactNode): Promise<Document> {
   const stream = await renderToReadableStream(node, { onError: () => {} });
