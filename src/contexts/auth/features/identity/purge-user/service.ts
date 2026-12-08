@@ -1,6 +1,7 @@
 import { beginOperation, endOperation, recordAuditEvent } from "@/observability";
 import { findRemovedUserStatus, hardDeleteUserById, isForeignKeyViolation } from "./store";
 import type { PurgeUserCommand, PurgeUserResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 // Hard delete real — só age sobre usuário já removido (remove-user), mesmo padrão de
 // purge-media-asset/service.ts. Não checa cms/media aqui (auth não pode importar esses contexts,
@@ -30,6 +31,7 @@ export async function purgeUser(command: PurgeUserCommand): Promise<PurgeUserRes
 
   try {
     await hardDeleteUserById(command.targetUserId);
+    await invalidateUserSessionCache();
   } catch (error) {
     if (isForeignKeyViolation(error)) {
       const fkError = {

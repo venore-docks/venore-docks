@@ -1,6 +1,7 @@
 import { beginOperation, endOperation } from "@/observability";
 import { writeOwnName } from "./store";
 import type { SetOwnNameCommand, SetOwnNameResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 export async function setOwnName(command: SetOwnNameCommand): Promise<SetOwnNameResult> {
   const handle = beginOperation({
@@ -17,6 +18,7 @@ export async function setOwnName(command: SetOwnNameCommand): Promise<SetOwnName
   }
 
   const updated = await writeOwnName(command.actorId, name);
+  await invalidateUserSessionCache();
   if (!updated) {
     const error = { code: "auth.identity.user_not_found", message: "Usuário não encontrado para atualizar o nome." };
     endOperation(handle, { success: false, error });

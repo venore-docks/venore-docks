@@ -1,6 +1,7 @@
 import { beginOperation, endOperation, recordAuditEvent } from "@/observability";
 import { findUserStatus, writeUserStatus } from "./store";
 import type { UnfreezeUserCommand, UnfreezeUserResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 export async function unfreezeUser(command: UnfreezeUserCommand): Promise<UnfreezeUserResult> {
   const handle = beginOperation({
@@ -22,6 +23,7 @@ export async function unfreezeUser(command: UnfreezeUserCommand): Promise<Unfree
   }
 
   const updated = await writeUserStatus(command.targetUserId, "approved");
+  await invalidateUserSessionCache();
   if (!updated) {
     const error = { code: "auth.identity.user_not_found", message: `Nenhum usuário encontrado com id "${command.targetUserId}".` };
     endOperation(handle, { success: false, error });

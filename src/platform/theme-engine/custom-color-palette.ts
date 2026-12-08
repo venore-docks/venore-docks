@@ -165,9 +165,8 @@ export async function setCustomColorPalette(
 }
 
 export async function getCustomColorPalette(themeKey: string): Promise<ColorPalette> {
-  // skipCache: a paleta personalizada vira CSS de override no root layout de toda rota — mesma
-  // defasagem multi-instância que afeta theme.active/theme.activePaletteId (ver GetSettingQuery).
-  const result = await getSetting({ key: settingKeyFor(themeKey), skipCache: true });
+  // Lido em toda rota: cache de settings, mesma regra de get-active-theme.
+  const result = await getSetting({ key: settingKeyFor(themeKey) });
   const stored = result.success && result.data ? (result.data.value as StoredCustomColorPalette) : null;
 
   return {

@@ -7,10 +7,9 @@ import type { ActiveThemeState } from "../../../contracts/types";
 const FALLBACK_ACTIVE_THEME: ActiveThemeState = { themeKey: "venore-slime", activatedAt: null };
 
 export async function getActiveTheme(): Promise<GetActiveThemeResult> {
-  // skipCache: `theme.active` alimenta o `data-theme` do <html> em toda rota; o cache em memória
-  // de 300s é por processo e num deploy multi-instância deixa instâncias servindo o tema anterior
-  // por minutos após a troca (ver GetSettingQuery). resolveActiveTheme já memoiza por request.
-  const result = await getSetting({ key: "theme.active", skipCache: true });
+  // Lido em toda rota (data-theme do <html>): vem do cache de settings, que quem grava limpa na hora
+  // nesta instância e em até 5 s nas outras (settings-cache-version.ts). Antes pulava o cache.
+  const result = await getSetting({ key: "theme.active" });
   if (!result.success) {
     return result;
   }

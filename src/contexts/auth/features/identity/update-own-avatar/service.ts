@@ -2,6 +2,7 @@ import { getMediaAsset } from "@/contexts/media";
 import { beginOperation, endOperation } from "@/observability";
 import { updateAvatarMediaId } from "./store";
 import type { UpdateOwnAvatarCommand, UpdateOwnAvatarResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 export async function updateOwnAvatar(command: UpdateOwnAvatarCommand): Promise<UpdateOwnAvatarResult> {
   const handle = beginOperation({
@@ -23,6 +24,7 @@ export async function updateOwnAvatar(command: UpdateOwnAvatarCommand): Promise<
   }
 
   const updated = await updateAvatarMediaId(command.actorId, command.avatarMediaId);
+  await invalidateUserSessionCache();
 
   endOperation(handle, { success: true });
   return { success: true, data: updated };

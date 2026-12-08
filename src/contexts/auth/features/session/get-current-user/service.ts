@@ -1,4 +1,5 @@
-import { findAvatarMediaId, getSession } from "./store";
+import { getUserSessionSnapshot } from "../../../user-session-cache";
+import { getSession } from "./store";
 import { toAuthenticatedUser } from "./view";
 import type { GetCurrentUserResult } from "./types";
 
@@ -19,6 +20,7 @@ export async function getCurrentUserService(): Promise<GetCurrentUserResult> {
     return { success: true, data: null };
   }
 
-  const avatarMediaId = await findAvatarMediaId(session.user.id);
-  return { success: true, data: toAuthenticatedUser(session.user, avatarMediaId) };
+  // Ficha já lida pelo callback session neste request (user-session-cache.ts): sem consulta a mais.
+  const snapshot = await getUserSessionSnapshot(session.user.id);
+  return { success: true, data: toAuthenticatedUser(session.user, snapshot?.avatarMediaId ?? null) };
 }

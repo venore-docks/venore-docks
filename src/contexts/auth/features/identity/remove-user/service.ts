@@ -1,6 +1,7 @@
 import { beginOperation, endOperation, recordAuditEvent } from "@/observability";
 import { anonymizeUser, findUserStatus } from "./store";
 import type { RemoveUserCommand, RemoveUserResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 export async function removeUser(command: RemoveUserCommand): Promise<RemoveUserResult> {
   const handle = beginOperation({
@@ -22,6 +23,7 @@ export async function removeUser(command: RemoveUserCommand): Promise<RemoveUser
   }
 
   const updated = await anonymizeUser(command.targetUserId);
+  await invalidateUserSessionCache();
   if (!updated) {
     const error = { code: "auth.identity.user_not_found", message: `Nenhum usuário encontrado com id "${command.targetUserId}".` };
     endOperation(handle, { success: false, error });

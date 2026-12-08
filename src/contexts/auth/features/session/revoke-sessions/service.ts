@@ -1,6 +1,7 @@
 import { beginOperation, endOperation, recordAuditEvent } from "@/observability";
 import { incrementSessionVersion } from "./store";
 import type { RevokeSessionsCommand, RevokeSessionsResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 // Invalida toda sessão já emitida do usuário (o JWT carrega a versão do login; o callback session
 // compara com o banco a cada request).
@@ -12,6 +13,7 @@ export async function revokeSessions(command: RevokeSessionsCommand): Promise<Re
   });
 
   const sessionVersion = await incrementSessionVersion(command.userId);
+  await invalidateUserSessionCache();
   if (sessionVersion === null) {
     const error = { code: "auth.users.not_found", message: "Usuário não encontrado." };
     endOperation(handle, { success: false, error });

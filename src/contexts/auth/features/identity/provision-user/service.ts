@@ -1,6 +1,7 @@
 import { beginOperation, endOperation } from "@/observability";
 import { updateUserStatus } from "./store";
 import type { ProvisionUserCommand, ProvisionUserResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 // Marca o usuário recém-criado como pending. Não decide se isso deve acontecer (aprovação
 // ligada/desligada) nem concede papel — isso é composição de auth + rbac e mora fora de
@@ -14,6 +15,7 @@ export async function provisionUser(command: ProvisionUserCommand): Promise<Prov
   });
 
   await updateUserStatus(command.id, "pending");
+  await invalidateUserSessionCache();
 
   endOperation(handle, { success: true });
   return { success: true, data: undefined };

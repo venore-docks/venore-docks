@@ -4,6 +4,7 @@ import { hashPassword } from "../password-hashing";
 import { incrementSessionVersion } from "../../session/revoke-sessions/store";
 import { consumeResetToken, deleteResetTokensOfUser, findUserStatus, writePasswordHash } from "./store";
 import type { ResetPasswordWithTokenInput, ResetPasswordWithTokenResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -30,6 +31,7 @@ export async function resetPasswordWithToken(input: ResetPasswordWithTokenInput)
   await deleteResetTokensOfUser(userId);
   // Quem estava logado com a senha antiga (inclusive quem pediu a troca sem ser o dono) sai.
   await incrementSessionVersion(userId);
+  await invalidateUserSessionCache();
 
   endOperation(handle, { success: true, summary: `Senha do usuário ${userId} redefinida por link de e-mail.` });
   await recordAuditEvent({

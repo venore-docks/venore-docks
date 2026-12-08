@@ -27,7 +27,9 @@ import { validateManifest } from "./validate-manifest";
 // desinstalar/(des)habilitar um plugin numa instância não invalidava o cache das outras — o
 // sintoma era um plugin aparecer "instalado" na tela, "desinstalado" ao navegar, e rota do
 // plugin dando 404, até o TTL expirar em todas as instâncias que ficaram com a versão velha.
-// listExtensionStates() por baixo também não cacheia mais, pelo mesmo motivo.
+// O estado das extensões por baixo (listExtensionStates) voltou a ficar em memória em 0.9.48, agora
+// limpo por quem grava em todas as instâncias (contexts/extensions/cache.ts): o que resta aqui por
+// página é validar manifestos, sem ida ao banco.
 export async function registerPlugins(manifests?: unknown[]): Promise<PluginRegistrationReport> {
   const inputManifests = manifests ?? PLUGIN_REGISTRY;
 

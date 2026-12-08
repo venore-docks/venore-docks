@@ -3,6 +3,7 @@ import { hashPassword } from "../password-hashing";
 import { writeUserPasswordHash } from "./store";
 import type { AdminSetUserPasswordCommand, AdminSetUserPasswordResult } from "./types";
 import { incrementSessionVersion } from "../../session/revoke-sessions/store";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -42,6 +43,7 @@ export async function adminSetUserPassword(
 
   // Senha redefinida pelo admin: quem estava logado com a senha antiga sai.
   await incrementSessionVersion(command.targetUserId);
+  await invalidateUserSessionCache();
 
   // Redefinir a credencial de outra pessoa é ação privilegiada — auditada sempre.
   await recordAuditEvent({

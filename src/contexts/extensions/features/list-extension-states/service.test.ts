@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { invalidateCacheByPrefix } from "../../../../infrastructure/cache/memory-cache";
 
 const findExtensionStatesByKind = vi.fn();
 
@@ -9,6 +10,21 @@ vi.mock("./store", () => ({
 describe("listExtensionStates", () => {
   beforeEach(() => {
     findExtensionStatesByKind.mockReset();
+    invalidateCacheByPrefix("extensions:states:");
+  });
+
+  it("guarda o estado em memória e volta ao banco depois do gatilho de quem grava", async () => {
+    findExtensionStatesByKind.mockResolvedValue([]);
+    const { listExtensionStates } = await import("./service");
+    const { invalidateExtensionStatesCache } = await import("../../cache");
+
+    await listExtensionStates({ kind: "plugin" });
+    await listExtensionStates({ kind: "plugin" });
+    expect(findExtensionStatesByKind).toHaveBeenCalledTimes(1);
+
+    await invalidateExtensionStatesCache();
+    await listExtensionStates({ kind: "plugin" });
+    expect(findExtensionStatesByKind).toHaveBeenCalledTimes(2);
   });
 
   it("maps the rows to a key -> { installed, enabled } record", async () => {
@@ -32,13 +48,14 @@ describe("listExtensionStates", () => {
     });
   });
 
-  it("reads fresh from the store on every call (no cache, by design — see service.ts)", async () => {
+  it("guarda plugin e tema separados", async () => {
     findExtensionStatesByKind.mockResolvedValue([]);
 
     const { listExtensionStates } = await import("./service");
     await listExtensionStates({ kind: "plugin" });
-    await listExtensionStates({ kind: "plugin" });
+    await listExtensionStates({ kind: "theme" });
 
-    expect(findExtensionStatesByKind).toHaveBeenCalledTimes(2);
+    expect(findExtensionStatesByKind).toHaveBeenNthCalledWith(1, "plugin");
+    expect(findExtensionStatesByKind).toHaveBeenNthCalledWith(2, "theme");
   });
 });

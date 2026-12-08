@@ -1,17 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getSession = vi.fn();
-const findAvatarMediaId = vi.fn();
+const getUserSessionSnapshot = vi.fn();
 
 vi.mock("./store", () => ({
   getSession: (...args: unknown[]) => getSession(...args),
-  findAvatarMediaId: (...args: unknown[]) => findAvatarMediaId(...args),
+}));
+
+vi.mock("../../../user-session-cache", () => ({
+  getUserSessionSnapshot: (...args: unknown[]) => getUserSessionSnapshot(...args),
 }));
 
 describe("getCurrentUserService", () => {
   beforeEach(() => {
     getSession.mockReset();
-    findAvatarMediaId.mockReset();
+    getUserSessionSnapshot.mockReset();
   });
 
   it("returns null when there is no active session", async () => {
@@ -28,7 +31,7 @@ describe("getCurrentUserService", () => {
     const result = await getCurrentUserService();
 
     expect(result).toEqual({ success: true, data: null });
-    expect(findAvatarMediaId).not.toHaveBeenCalled();
+    expect(getUserSessionSnapshot).not.toHaveBeenCalled();
   });
 
   it.each(["rejected", "frozen", "removed"] as const)(
@@ -40,7 +43,7 @@ describe("getCurrentUserService", () => {
       const result = await getCurrentUserService();
 
       expect(result).toEqual({ success: true, data: null });
-      expect(findAvatarMediaId).not.toHaveBeenCalled();
+      expect(getUserSessionSnapshot).not.toHaveBeenCalled();
     },
   );
 
@@ -48,7 +51,7 @@ describe("getCurrentUserService", () => {
     getSession.mockResolvedValue({
       user: { id: "u1", email: "u@e.com", name: "U", image: null, status: "approved", provider: "credentials" },
     });
-    findAvatarMediaId.mockResolvedValue("media-1");
+    getUserSessionSnapshot.mockResolvedValue({ status: "approved", sessionVersion: 0, name: "U", avatarMediaId: "media-1" });
 
     const { getCurrentUserService } = await import("./service");
     const result = await getCurrentUserService();
@@ -63,7 +66,7 @@ describe("getCurrentUserService", () => {
     getSession.mockResolvedValue({
       user: { id: "u1", email: "u@e.com", name: "U", image: null, status: "approved" },
     });
-    findAvatarMediaId.mockResolvedValue(null);
+    getUserSessionSnapshot.mockResolvedValue({ status: "approved", sessionVersion: 0, name: "U", avatarMediaId: null });
 
     const { getCurrentUserService } = await import("./service");
     const result = await getCurrentUserService();

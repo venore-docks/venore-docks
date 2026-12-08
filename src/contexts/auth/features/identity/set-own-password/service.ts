@@ -3,6 +3,7 @@ import { hashPassword, verifyPasswordHash } from "../password-hashing";
 import { findOwnPasswordHash, writeOwnPasswordHash } from "./store";
 import type { SetOwnPasswordCommand, SetOwnPasswordResult } from "./types";
 import { incrementSessionVersion } from "../../session/revoke-sessions/store";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -44,5 +45,6 @@ export async function setOwnPassword(command: SetOwnPasswordCommand): Promise<Se
   // Senha nova derruba as sessões abertas com a antiga (a action de /account renova a sessão
   // atual logo em seguida).
   await incrementSessionVersion(command.actorId);
+  await invalidateUserSessionCache();
   return { success: true, data: { id: updated.id } };
 }

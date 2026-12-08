@@ -14,6 +14,20 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.48] - 2026-12-08
+
+### Changed
+- **Página logada sem ida ao banco para usuário, tema e plugins.** Cada página lia `users` três vezes (estado da sessão, status de cadastro, avatar), a configuração do tema (tema ativo, paleta, `theme.config`) e o estado dos plugins/temas instalados. Agora:
+  - A ficha do usuário (status, versão de sessão, nome, avatar) é lida uma vez e fica em memória (`contexts/auth/user-session-cache.ts`).
+  - Tema e paleta vão pelo cache de settings.
+  - O estado das extensões fica em memória (`contexts/extensions/cache.ts`).
+
+  Quem grava limpa na hora nesta instância e as outras descartam em até 5 s: bloquear, remover, aprovar, revogar sessões, trocar senha, nome ou avatar, publicar tema, instalar ou (des)ligar plugin. Bloquear alguém continua cortando o acesso no próximo pedido. Um teste falha se um novo ponto de escrita em `users` esquecer o gatilho. Sem migration.
+- O nome vindo do login Microsoft/Google só é regravado quando mudou (antes, a cada login).
+
+### Added
+- `docs/cache-components-spike.md`: preparo do teste de adoção do cache nativo do Next (Cache Components).
+
 ## [0.9.47] - 2026-12-08
 
 ### Added

@@ -1,20 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getSession = vi.fn();
-const findUserStatusById = vi.fn();
+const getUserSessionSnapshot = vi.fn();
 
 vi.mock("../get-current-user/store", () => ({
   getSession: (...args: unknown[]) => getSession(...args),
 }));
 
-vi.mock("./store", () => ({
-  findUserStatusById: (...args: unknown[]) => findUserStatusById(...args),
+vi.mock("../../../user-session-cache", () => ({
+  getUserSessionSnapshot: (...args: unknown[]) => getUserSessionSnapshot(...args),
 }));
 
 describe("getCurrentUserRegistrationStatusService", () => {
   beforeEach(() => {
     getSession.mockReset();
-    findUserStatusById.mockReset();
+    getUserSessionSnapshot.mockReset();
   });
 
   it("returns null when there is no active session", async () => {
@@ -24,17 +24,17 @@ describe("getCurrentUserRegistrationStatusService", () => {
     const result = await getCurrentUserRegistrationStatusService();
 
     expect(result).toEqual({ success: true, data: null });
-    expect(findUserStatusById).not.toHaveBeenCalled();
+    expect(getUserSessionSnapshot).not.toHaveBeenCalled();
   });
 
   it("returns the status of the session user", async () => {
     getSession.mockResolvedValue({ user: { id: "user-1" } });
-    findUserStatusById.mockResolvedValue("pending");
+    getUserSessionSnapshot.mockResolvedValue({ status: "pending", sessionVersion: 0, name: null, avatarMediaId: null });
 
     const { getCurrentUserRegistrationStatusService } = await import("./service");
     const result = await getCurrentUserRegistrationStatusService();
 
-    expect(findUserStatusById).toHaveBeenCalledWith("user-1");
+    expect(getUserSessionSnapshot).toHaveBeenCalledWith("user-1");
     expect(result).toEqual({ success: true, data: "pending" });
   });
 });

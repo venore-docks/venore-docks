@@ -16,12 +16,12 @@ export async function findSessionVersion(userId: string): Promise<number | null>
   return row?.sessionVersion ?? null;
 }
 
-// Uma leitura por request no callback session (status + versão + nome juntos).
-export async function findSessionState(
-  userId: string,
-): Promise<{ status: string; sessionVersion: number; name: string | null } | null> {
+export type SessionState = { status: string; sessionVersion: number; name: string | null; avatarMediaId: string | null };
+
+// Ficha do usuário logado (user-session-cache.ts): status, versão, nome e avatar numa leitura só.
+export async function findSessionState(userId: string): Promise<SessionState | null> {
   const [row] = await db
-    .select({ status: users.status, sessionVersion: users.sessionVersion, name: users.name })
+    .select({ status: users.status, sessionVersion: users.sessionVersion, name: users.name, avatarMediaId: users.avatarMediaId })
     .from(users)
     .where(eq(users.id, userId))
     .limit(1);

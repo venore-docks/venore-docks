@@ -7,7 +7,8 @@ import * as schema from "./database/schema";
 // Composition root do context de auth (mesmo raciocínio de importar `buildAuthProviders` e
 // `./database/schema` direto): este arquivo não pode passar pelo barrel `./index.ts` sem ciclo,
 // então lê o status de registro pelo store da feature diretamente.
-import { findSessionState, findSessionVersion } from "./features/session/revoke-sessions/store";
+import { findSessionVersion } from "./features/session/revoke-sessions/store";
+import { getUserSessionSnapshot, invalidateUserSessionCache } from "./user-session-cache";
 import { verifySessionVersionProof } from "./features/session/revoke-sessions/session-version-proof";
 import type { UserRegistrationStatus } from "./contracts/types";
 import { findUserByEmailHandler } from "./features/identity/find-user-by-email/handler";
@@ -69,7 +70,12 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         // senha edita o próprio nome em /account, ver set-own-name). Sincroniza a cada login OAuth
         // — se a pessoa mudar o nome no Google/GitHub/Microsoft, reflete aqui no próximo login.
         if (account.provider !== "credentials" && profile?.name && user.id) {
-          await syncUserNameFromProvider(user.id, profile.name);
+          // Só grava (e limpa a ficha de todos nas outras instâncias) se o nome mudou de fato: num
+          // pico de logins da manhã, gravar sempre esvaziaria o cache a cada entrada.
+          if ((await getUserSessionSnapshot(user.id))?.name !== profile.name) {
+            await syncUserNameFromProvider(user.id, profile.name);
+            await invalidateUserSessionCache();
+          }
           // Sem isso o token.name fica congelado no valor de quando a sessão JWT foi emitida —
           // syncUserNameFromProvider corrige o banco, mas session() só repassa token.name adiante
           // sem reler o banco (só status é revalidado ali), então a tela /account continuaria
@@ -91,12 +97,13 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
         // Sessão emitida antes de um "sair de todos os dispositivos"/troca de senha fica sem
         // status (getCurrentUser só aceita "approved"). Token sem `sv` (anterior a esta versão)
         // vale 0 — o default da coluna —, então o deploy não desloga ninguém.
-        const state = await findSessionState(session.user.id);
+        const state = await getUserSessionSnapshot(session.user.id);
         const tokenVersion = typeof token.sv === "number" ? token.sv : 0;
         session.user.status =
           state && state.sessionVersion === tokenVersion ? (state.status as UserRegistrationStatus) : undefined;
         session.user.provider = typeof token.provider === "string" ? token.provider : undefined;
-        // O nome vem do banco a cada request: token.name é congelado no login (no login por senha,
+        // Status, versão e nome vêm da ficha do usuário (user-session-cache.ts: memória, limpa por
+        // quem grava), não do token. O nome não vem do token porque token.name é congelado no login (no login por senha,
         // sem nome gravado, caía no e-mail) e editar o nome em /account só grava no banco — sem isto
         // o header seguiria mostrando o e-mail até o próximo login.
         if (state?.name) session.user.name = state.name;

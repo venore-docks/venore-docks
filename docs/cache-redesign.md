@@ -22,8 +22,11 @@ as instâncias). Critério: só entra o que é compatível com o que está no ar
    `cache_tags` fica para quando houver cache de página por tag (C2).
 2. **Settings e RBAC ficam no mecanismo próprio** por enquanto (funciona, tem teste, e RBAC é sensível a
    segurança). Migrar os dois para o barramento único economiza 2 consultas a cada 5 s por instância.
-3. **Mantidos de propósito:** leitura do tema com `skipCache` (nem 5 s de atraso é aceitável ali) e
-   registro de plugins por requisição sem cache entre requisições. São decisões documentadas no código.
+3. ~~Mantidos de propósito: leitura do tema com `skipCache` e estado de plugins sem cache.~~ Revisto na
+   0.9.48 (a pedido do dono): com a invalidação entre instâncias, o atraso máximo é 5 s (zero no
+   contêiner único do Coolify). Tema e paleta vão pelo cache de settings; estado das extensões em
+   `contexts/extensions/cache.ts`; ficha do usuário logado em `contexts/auth/user-session-cache.ts`.
+   Página logada com cache aquecido: zero consultas para usuário, tema, plugins, marca e menu.
 4. **Mídia `immutable` descartado:** `normalize-asset-original` regrava a mesma chave de armazenamento.
 5. **C2 muda de forma.** Dois layouts raiz exigem reescrever o caminho de render inteiro (a sessão é lida
    em uns dez pontos) e mexer nos arquivos congelados do tema v8. Alternativa a provar num deploy de

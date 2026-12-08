@@ -20,7 +20,8 @@ const FALLBACK_THEME_KEY = "venore-slime";
 class SettingsReadError extends Error {}
 
 async function readSettingValue(key: string): Promise<unknown> {
-  const result = await getSetting({ key, skipCache: true });
+  // Lido em toda rota: cache de settings (limpo por quem grava; outras instâncias em até 5 s).
+  const result = await getSetting({ key });
   if (!result.success) throw new SettingsReadError(result.error.message);
   return result.data ? result.data.value : undefined;
 }

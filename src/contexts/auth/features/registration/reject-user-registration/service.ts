@@ -1,6 +1,7 @@
 import { beginOperation, endOperation } from "@/observability";
 import { findUserStatus, updateUserStatus } from "./store";
 import type { RejectUserRegistrationInput, RejectUserRegistrationResult } from "./types";
+import { invalidateUserSessionCache } from "../../../user-session-cache";
 
 export async function rejectUserRegistration(command: RejectUserRegistrationInput): Promise<RejectUserRegistrationResult> {
   const handle = beginOperation({
@@ -17,6 +18,7 @@ export async function rejectUserRegistration(command: RejectUserRegistrationInpu
   }
 
   await updateUserStatus(command.userId, "rejected");
+  await invalidateUserSessionCache();
   endOperation(handle, { success: true });
   return { success: true, data: undefined };
 }
