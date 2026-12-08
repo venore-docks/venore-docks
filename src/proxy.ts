@@ -3,8 +3,6 @@ import type { NextRequest } from "next/server";
 import {
   EDGE_PAGE_BYPASS_PARAM,
   EDGE_PAGE_CACHE_HEADER,
-  EDGE_PAGE_CACHE_TAG,
-  EDGE_PAGE_CDN_CACHE_CONTROL,
   decideEdgePageCache,
   isEdgePageCacheEnabled,
   needsEdgeBypassRewrite,
@@ -63,9 +61,9 @@ export function proxy(request: NextRequest) {
     response.headers.set(name, value);
   }
   if (edgeDecision) {
+    // O cabeçalho de cache em si vem de next.config (edgePageCacheHeaderRules): o do proxy não vale
+    // para a CDN. Aqui só o diagnóstico.
     if (edgeDecision.cacheable && !installKey) {
-      response.headers.set("Vercel-CDN-Cache-Control", EDGE_PAGE_CDN_CACHE_CONTROL);
-      response.headers.set("Vercel-Cache-Tag", EDGE_PAGE_CACHE_TAG);
       response.headers.set(EDGE_PAGE_CACHE_HEADER, "anon");
     } else {
       response.headers.set(EDGE_PAGE_CACHE_HEADER, `bypass:${edgeDecision.cacheable ? "install" : edgeDecision.reason}`);

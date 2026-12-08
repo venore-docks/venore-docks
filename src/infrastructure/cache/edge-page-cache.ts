@@ -76,6 +76,26 @@ export function decideEdgePageCache(request: EdgePageCacheRequest): EdgePageCach
   return { cacheable: true };
 }
 
+// Regras de `headers()` do next.config. Medido no preview: cabeçalho de cache posto pelo proxy NÃO vale
+// para a CDN (o proxy roda antes do cache e seus cabeçalhos são reaplicados a cada resposta). O que vale
+// é cabeçalho de rota (next.config/vercel.json); a função da página só sobrescreve `Cache-Control`.
+type HeaderCondition = { type: "cookie" | "header"; key: string };
+export function edgePageCacheHeaderRules(
+  env: Record<string, string | undefined> = process.env,
+): Array<{ source: string; missing: HeaderCondition[]; headers: Array<{ key: string; value: string }> }> {
+  if (!isEdgePageCacheEnabled(env)) return [];
+  const missing: HeaderCondition[] = [
+    ...PERSONAL_COOKIES.map((key) => ({ type: "cookie" as const, key })),
+    ...DYNAMIC_REQUEST_HEADERS.map((key) => ({ type: "header" as const, key })),
+  ];
+  const headers = [
+    { key: "Vercel-CDN-Cache-Control", value: EDGE_PAGE_CDN_CACHE_CONTROL },
+    { key: "Vercel-Cache-Tag", value: EDGE_PAGE_CACHE_TAG },
+  ];
+  // Spike: só /offline (igual para todos). A regra definitiva precisa casar as rotas públicas.
+  return [{ source: "/offline", missing, headers }];
+}
+
 // Requisição que pede uma rota pública cacheável, mas não pode receber a cópia anônima (tem cookie
 // pessoal). Vai para uma chave de cache separada (parâmetro interno), nunca marcada como cacheável.
 export function needsEdgeBypassRewrite(request: EdgePageCacheRequest): boolean {

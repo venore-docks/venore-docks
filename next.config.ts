@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import type { NextConfig } from "next";
+import { edgePageCacheHeaderRules } from "./src/infrastructure/cache/edge-page-cache";
 
 // Plugins são pacotes npm `@venore/plugin-*` (docs/plugins-repos-separados-plano.md) publicados
 // como TypeScript cru — o Next transpila via transpilePackages. Lista derivada das dependencies,
@@ -47,6 +48,8 @@ const nextConfig: NextConfig = {
           { key: "Service-Worker-Allowed", value: "/" },
         ],
       },
+      // Cache de página anônima na CDN da Vercel (experimental, desligado por padrão).
+      ...edgePageCacheHeaderRules(),
     ];
   },
   async rewrites() {
