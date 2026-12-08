@@ -39,7 +39,6 @@ const PRIVATE_PREFIXES = [
   "/post-login",
   "/setup",
   "/instalar",
-  "/offline",
 ];
 
 // Navegação do lado do cliente (payload RSC), prefetch e Server Actions.
