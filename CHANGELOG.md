@@ -14,6 +14,14 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.51] - 2026-12-08
+
+### Fixed
+- **PWA: notificação aparecia com o ícone do Chrome.** `badge` do push agora é um PNG monocromático (`public/icons/badge-96.png`, branco sobre transparente), como o Android exige; `SHELL_VERSION` do service worker foi para `v3` para invalidar o cache.
+
+### Changed
+- Bump `@venore/plugin-colabora` para v1.32.0 (aba Avisos no admin, aviso de chamado retirado, título do chamado nas notificações).
+
 ## [0.9.50] - 2026-12-08
 
 ### Added
