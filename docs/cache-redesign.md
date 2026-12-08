@@ -66,8 +66,12 @@ vale também para páginas logadas, na Vercel e no Coolify.
 - Menus já estavam em cache (60 s, com filtro de permissão por requisição).
 
 **Próximos passos, em ordem**
-1. ~~Spike de C2 na CDN da Vercel~~ feito (resultado e opções no branch `spike/edge-page-cache`); a produção é Coolify, então C2
-   depende da escolha entre as opções A/B/C para o self-host.
+1. ~~Spike de C2 na CDN da Vercel~~ feito (resultado e opções no branch `spike/edge-page-cache`).
+   Escolhida a opção A (nginx na frente do app no Coolify), implementada na 0.9.47:
+   `platform/page-cache` + `src/proxy.ts` + `deploy/page-cache/`, guia em
+   `docs/self-host/page-cache.md`. A página registra se o caminho é guardável (só home, categoria e
+   entrada pública do CMS) e o proxy.ts marca o pedido seguinte com `X-Accel-Expires`; o nginx só
+   guarda o que vier marcado. Views passaram a ser contadas pelo navegador (`/api/entry-views`).
 2. Views por beacon/`after()`; depois, cache de página atrás de flag, ligado só na instância pública.
 3. Settings e RBAC no barramento único; página `/admin/cache` com `getCacheStats` e limpeza manual.
 4. Lint contra `invalidateCacheByPrefix` direto em `contexts/*/features/**`.

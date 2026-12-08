@@ -1,4 +1,6 @@
-import { extractEntryComposition, getCachedPublishedEntryBySlug, getEntryBody, recordEntryView } from "@/contexts/cms";
+import { extractEntryComposition, getCachedPublishedEntryBySlug, getEntryBody } from "@/contexts/cms";
+import { EntryViewBeacon } from "@/components/cms/entry-view-beacon";
+import { rememberCurrentPageCacheability } from "@/platform/page-cache/remember-current-page";
 import { getCurrentUser } from "@/contexts/auth";
 import { getAdminPageData } from "@/platform/admin-shell/get-admin-page-data";
 import { getActivePluginKeys } from "@/platform/plugin-engine/get-active-plugin-keys";
@@ -34,6 +36,9 @@ const HOME_SLUG = "home";
 // Uma consulta de entry só: a composição vem do `data` que a entry publicada já trouxe, e o getter
 // cache() é o mesmo que resolvePageLayout usa pro layout da home (nenhuma query a mais no request).
 export default async function HomePage() {
+  // Para o anônimo, "/" é igual para todos (entrada pública ou painel): pode ser guardada pelo nginx
+  // (platform/page-cache). Quem tem sessão nunca recebe a cópia.
+  await rememberCurrentPageCacheability(true);
   const [currentUser, adminGate, context] = await Promise.all([getCurrentUser(), getAdminPageData(), resolveTemplateContext()]);
   const user = currentUser.success && currentUser.data ? currentUser.data : null;
 
@@ -57,7 +62,6 @@ export default async function HomePage() {
   };
 
   if (entry && canViewEntry) {
-    recordEntryView(entry.id);
     const composition = extractEntryComposition(entry.data);
     return renderTemplate(
       context.theme,
@@ -74,15 +78,21 @@ export default async function HomePage() {
           category: null,
           cover: null,
         },
-        content: composition ? (
-          <BlockRenderer blocks={composition} mode="published" />
-        ) : (
-          <article>
-            {/* Sem composição não há BlockRenderer: o marcador do layout da página sai daqui. */}
-            <PageLayoutMarker />
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">{entry.title}</h1>
-            <p className="mt-2 text-muted-foreground">{getEntryBody(entry.data)}</p>
-          </article>
+        content: (
+          <>
+            {composition ? (
+              <BlockRenderer blocks={composition} mode="published" />
+            ) : (
+              <article>
+                {/* Sem composição não há BlockRenderer: o marcador do layout da página sai daqui. */}
+                <PageLayoutMarker />
+                <h1 className="text-3xl font-semibold tracking-tight text-foreground">{entry.title}</h1>
+                <p className="mt-2 text-muted-foreground">{getEntryBody(entry.data)}</p>
+              </article>
+            )}
+            {/* A visualização é contada pelo navegador: a cópia guardada pelo nginx não renderiza. */}
+            <EntryViewBeacon entryId={entry.id} />
+          </>
         ),
         showcase: null,
         adminShortcuts: [],

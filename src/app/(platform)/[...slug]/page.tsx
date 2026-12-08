@@ -6,8 +6,9 @@ import {
   getCachedCategoryBySlug,
   getCachedPublishedEntryBySlug,
   getEntryBody,
-  recordEntryView,
 } from "@/contexts/cms";
+import { EntryViewBeacon } from "@/components/cms/entry-view-beacon";
+import { rememberCurrentPageCacheability } from "@/platform/page-cache/remember-current-page";
 import type { EntryRecord } from "@/contexts/cms";
 import { getCurrentUser } from "@/contexts/auth";
 import { getMediaAssetUrls } from "@/contexts/media";
@@ -240,6 +241,9 @@ async function renderCategoryBlogroll(
 
 export default async function CatchAllPage({ params, searchParams }: CatchAllProps) {
   const { slug: segments } = await params;
+  // Cache de página para anônimo (platform/page-cache): só categoria e entrada pública do CMS
+  // marcam `true`, no fim do caminho feliz. Plugin, 404 e o resto ficam de fora.
+  await rememberCurrentPageCacheability(false);
 
   // Rota de plugin (ex: /academy, /birthdays, /donations) sempre tem precedência sobre conteúdo
   // do CMS de mesmo slug — mesmo comportamento de quando cada uma era uma pasta literal em
@@ -276,7 +280,9 @@ export default async function CatchAllPage({ params, searchParams }: CatchAllPro
     const categoryResult = await getCachedCategoryBySlug(segments[0]);
     if (categoryResult.success && categoryResult.data) {
       const query = await searchParams;
-      return renderCategoryBlogroll(categoryResult.data, parsePage(query.page), parseTypeKey(query.tipo));
+      const rendered = await renderCategoryBlogroll(categoryResult.data, parsePage(query.page), parseTypeKey(query.tipo));
+      await rememberCurrentPageCacheability(true);
+      return rendered;
     }
 
     entryResult = await getCachedPublishedEntryBySlug(null, segments[0]);
@@ -306,7 +312,8 @@ export default async function CatchAllPage({ params, searchParams }: CatchAllPro
     notFound();
   }
 
-  recordEntryView(entry.id);
+  // A visualização é contada pelo navegador (EntryViewBeacon): a cópia guardada não renderiza.
+  await rememberCurrentPageCacheability(entry.visibility === "public");
 
   // Áudio só existe para entry pública (o MP3 é público — ver platform/speech).
   const speechScope = cmsEntrySpeechScope(entry.id);
@@ -362,13 +369,18 @@ export default async function CatchAllPage({ params, searchParams }: CatchAllPro
     {
       ...context.common,
       entry: view,
-      content: composition ? (
-        <BlockRenderer blocks={composition} mode="published" />
-      ) : (
+      content: (
         <>
-          {/* Sem composição não há BlockRenderer: o marcador do layout da página sai daqui. */}
-          <PageLayoutMarker />
-          <p className="text-muted-foreground">{getEntryBody(entry.data)}</p>
+          {composition ? (
+            <BlockRenderer blocks={composition} mode="published" />
+          ) : (
+            <>
+              {/* Sem composição não há BlockRenderer: o marcador do layout da página sai daqui. */}
+              <PageLayoutMarker />
+              <p className="text-muted-foreground">{getEntryBody(entry.data)}</p>
+            </>
+          )}
+          <EntryViewBeacon entryId={entry.id} />
         </>
       ),
       backLink: { href: backHref, label: backLabel },

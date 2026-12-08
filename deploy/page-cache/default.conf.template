@@ -1,0 +1,91 @@
+# Cache de página para visitante anônimo na frente do Venore Docks (self-host / Coolify).
+# Guia: docs/self-host/page-cache.md. Lado do app: src/platform/page-cache/page-cache.ts.
+#
+# Regra de ouro: este nginx só guarda o que o app marcou (X-Accel-Expires, posto pelo src/proxy.ts
+# em página do CMS pedida por anônimo). Cache-Control e Expires do app são ignorados; nada mais é
+# guardado. Quem tem cookie de sessão (ou outro cookie que muda o render) nunca recebe cópia.
+#
+# Imagem oficial do nginx: arquivos em /etc/nginx/templates/*.template passam por envsubst
+# (só variáveis de ambiente definidas, ex.: ${VENORE_UPSTREAM}); $host etc. ficam intactos.
+
+proxy_cache_path /var/cache/nginx/venore levels=1:2 keys_zone=venore_pages:20m max_size=512m inactive=30m use_temp_path=off;
+
+# Mesma lista de PAGE_CACHE_BYPASS_COOKIES (page-cache.ts). O teste page-cache.test.ts confere.
+map $http_cookie $venore_cookie_bypass {
+    default 0;
+    "~(^|;\s*)(__Secure-)?authjs\.session-token" 1;
+    "~(^|;\s*)venore-theme-preview" 1;
+    "~(^|;\s*)nav-mode" 1;
+    "~(^|;\s*)sidebar-collapsed" 1;
+}
+
+map $request_method $venore_method_bypass {
+    GET 0;
+    HEAD 0;
+    default 1;
+}
+
+# Navegação interna do Next (payload RSC): nunca serve nem guarda.
+map "$arg__rsc$http_rsc$http_next_router_prefetch" $venore_rsc_bypass {
+    "" 0;
+    default 1;
+}
+
+map "$venore_cookie_bypass$venore_method_bypass$venore_rsc_bypass" $venore_skip_cache {
+    "000" 0;
+    default 1;
+}
+
+# Só 200 entra no cache (404, redirecionamento para o login, erro: nunca).
+map $upstream_status $venore_not_ok {
+    200 0;
+    default 1;
+}
+
+map $http_upgrade $venore_connection_upgrade {
+    default upgrade;
+    "" "";
+}
+
+upstream venore_app {
+    server ${VENORE_UPSTREAM};
+    keepalive 32;
+}
+
+server {
+    listen 80;
+    server_name _;
+
+    # Upload de mídia passa por aqui.
+    client_max_body_size 200m;
+
+    location / {
+        proxy_pass http://venore_app;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $venore_connection_upgrade;
+        # X-Real-IP, X-Forwarded-For/Proto/Host do proxy do Coolify seguem como vieram (o app lê o
+        # IP do cliente em X-Real-IP; infrastructure/rate-limit/client-ip.ts).
+
+        # Sem buffer por padrão: HTML em streaming e eventos (SSE) passam na hora. A resposta
+        # guardável chega com X-Accel-Buffering: yes (src/proxy.ts), que liga o buffer só nela.
+        proxy_buffering off;
+        proxy_read_timeout 3600s;
+
+        proxy_cache venore_pages;
+        proxy_cache_key "$scheme://$host$request_uri";
+        proxy_ignore_headers Cache-Control Expires;
+        proxy_cache_bypass $venore_skip_cache;
+        proxy_no_cache $venore_skip_cache $venore_not_ok;
+
+        # Venceu: entrega a cópia antiga uma vez e renova em segundo plano; muitos pedidos ao
+        # mesmo tempo viram uma renderização só. App fora do ar: segue entregando a cópia.
+        proxy_cache_use_stale updating error timeout http_500 http_502 http_503 http_504;
+        proxy_cache_background_update on;
+        proxy_cache_lock on;
+        proxy_cache_lock_timeout 5s;
+
+        add_header X-Venore-Page-Cache $upstream_cache_status always;
+    }
+}

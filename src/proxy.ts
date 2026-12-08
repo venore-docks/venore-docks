@@ -4,6 +4,7 @@ import { BREADCRUMB_PATHNAME_HEADER } from "@/platform/breadcrumbs/pathname-head
 import { INSTALL_PATH_HEADER, INSTALL_QUERY_PARAM, installPagePath } from "@/platform/installable-apps/apps-policy";
 import { buildCspHeaders, generateNonce, resolveCspMode } from "@/platform/security/content-security-policy";
 import { stripInboundThemeHeaders } from "@/platform/theme-preview/strip-inbound-theme-headers";
+import { pageCacheResponseHeaders, pageCacheSecondsFor } from "@/platform/page-cache/page-cache";
 
 // `middleware.ts` foi renomeado para `proxy.ts` no Next.js 16 (node_modules/next/dist/docs/01-app/
 // 03-api-reference/03-file-conventions/proxy.md — "Migration to Proxy"); mesmo arquivo, mesmo
@@ -41,6 +42,22 @@ export function proxy(request: NextRequest) {
   }
   for (const [name, value] of Object.entries(csp.response)) {
     response.headers.set(name, value);
+  }
+
+  // 5. Cache de página para anônimo no self-host (platform/page-cache): marca a resposta que o nginx
+  //    pode guardar. A cópia guardada leva junto o CSP com o nonce do mesmo HTML.
+  const pageCacheSeconds = installKey
+    ? 0
+    : pageCacheSecondsFor({
+        method: request.method,
+        pathname: request.nextUrl.pathname,
+        search: request.nextUrl.search,
+        cookieHeader: request.headers.get("cookie"),
+      });
+  if (pageCacheSeconds > 0) {
+    for (const [name, value] of Object.entries(pageCacheResponseHeaders(pageCacheSeconds))) {
+      response.headers.set(name, value);
+    }
   }
   return response;
 }

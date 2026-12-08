@@ -14,6 +14,14 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.47] - 2026-12-08
+
+### Added
+- **Cache de página para visitante anônimo no self-host (nginx).** Um nginx na frente do app guarda por alguns segundos a home, as categorias e as entradas públicas do CMS e entrega a cópia a quem não tem sessão, sem chamar o Next nem o banco. Quem está logado passa direto. Só é guardado o que o app marca (`X-Accel-Expires`, posto pelo `src/proxy.ts` a partir do que a página registrou em `platform/page-cache`); página de plugin, `/admin`, `/api`, 404, erro e resposta com cookie nunca entram. Desligado por padrão: liga com `VENORE_PAGE_CACHE_SECONDS` mais o serviço `deploy/page-cache/` no Coolify (`docs/self-host/page-cache.md`). Na Vercel nada muda.
+
+### Changed
+- **Visualização de entrada contada pelo navegador** (`POST /api/entry-views`, mesmo acumulador em lote de antes) em vez de no render, para contar também a página servida da cópia. Quem não roda JavaScript (robôs) deixa de contar, em todas as instâncias.
+
 ## [0.9.46] - 2026-12-07
 
 ### Changed

@@ -1,0 +1,22 @@
+# Cache de página (nginx) na frente de uma instância do Venore Docks no Coolify.
+# Recurso próprio no Coolify: build pack "Docker Compose", este repositório, branch main,
+# arquivo /deploy/page-cache/docker-compose.yml. Guia: docs/self-host/page-cache.md.
+services:
+  page-cache:
+    # Testado com nginx 1.30 (docs/self-host/page-cache.md, "Testes feitos").
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    environment:
+      # Endereço interno do app na rede do Coolify, ex.: "<uuid-do-app>:3000".
+      - VENORE_UPSTREAM=${VENORE_UPSTREAM:?defina VENORE_UPSTREAM}
+    volumes:
+      - ./default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - page-cache:/var/cache/nginx
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  page-cache:
