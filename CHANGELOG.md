@@ -14,6 +14,11 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.53] - 2026-12-08
+
+### Fixed
+- Bump `@venore/plugin-colabora` para v1.33.3: o gestor que abre um chamado no próprio setor responde como solicitante (sem o diálogo da resposta; o chamado volta de Aguardando solicitante).
+
 ## [0.9.52] - 2026-12-08
 
 ### Fixed
