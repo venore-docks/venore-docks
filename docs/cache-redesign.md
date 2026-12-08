@@ -52,8 +52,36 @@ as instâncias). Critério: só entra o que é compatível com o que está no ar
 - Testes unitários: `src/test-support/unit-setup.ts` simula `cache-version` para nenhum teste unitário
   tocar o banco.
 
+**Spike de C2 na Vercel (branch `spike/edge-page-cache`, não mesclado).** Produção roda no Coolify
+(`docs/self-host/coolify.md`); a Vercel é só teste e desenvolvimento, então a CDN da Vercel **não é o
+caminho de produção**. O que o spike mediu e que vale para qualquer cache na frente do app:
+- **Cabeçalho de cache posto no `proxy.ts` não controla cache nenhum** na frente: o proxy roda antes do
+  cache, e seus cabeçalhos são reaplicados a cada resposta (o CSP saiu com nonce novo a cada HIT). O
+  controle tem que vir da resposta guardada (ou de regra do próprio servidor de cache).
+- **Nonce do CSP:** só fica coerente se o cache guarda cabeçalhos e corpo juntos. Cache que recebe
+  cabeçalhos do app por fora (como o proxy na Vercel) quebra o CSP em modo `enforce`.
+- **O Next tira os cabeçalhos `rsc`/`next-router-*` antes do `proxy.ts`:** o proxy não consegue saber
+  que é navegação RSC. Uma requisição com `RSC: 1` sem `_rsc` recebe `text/x-component` na mesma URL do
+  HTML (com `Vary: rsc, next-router-state-tree, ...`). O cache precisa decidir pelo cabeçalho bruto
+  (pular quando há `rsc`), ou um pedido malicioso envenena a página para todos.
+- **Reescrita com parâmetro interno separa a chave** (cópia com cookie tinha outra idade). Mas o
+  melhor é o cache **nem consultar** a cópia quando há cookie pessoal (bypass antes da busca).
+- **O Portal do Colaborador está em "só membros":** visitante anônimo só recebe redirecionamento.
+  Cache de página anônima só rende na instância de site público.
+
+**C2 para o Coolify (um container `next start` atrás do proxy do Coolify).** Opções:
+- **A. Micro-cache num proxy reverso na frente do app** (nginx, ou Caddy/Traefik com Souin): cache de
+  30 a 60 s para GET de HTML anônimo, servindo cópia velha enquanto atualiza; pula o cache quando há
+  cookie de sessão/preview/preferência, cabeçalho `rsc`/`next-router-*`/`next-action` ou rota privada.
+  Guarda cabeçalho e corpo juntos (nonce coerente). Não mexe no código de render. Publicação aparece
+  em até um TTL (ou purga, se o proxy tiver).
+- **B. Cloudflare na frente do domínio** com regra de cache por cookie e cabeçalho: mesmo efeito, mais
+  CDN geográfica. Depende de como o domínio está hoje.
+- **C. Dentro do Next** (grupo anônimo + ISR, o desenho original): invasivo (render inteiro e arquivos
+  congelados do tema v8). No self-host de um container o `revalidateTag` funciona local.
+
 **Próximos passos, em ordem**
-1. Spike de C2 na CDN da Vercel num deploy de preview (item 5), com teste de vazamento.
+1. Escolher A, B ou C para o site público no Coolify; montar com teste de vazamento.
 2. Views por beacon/`after()`; depois, cache de página atrás de flag, ligado só na instância pública.
 3. Settings e RBAC no barramento único; página `/admin/cache` com `getCacheStats` e limpeza manual.
 4. Lint contra `invalidateCacheByPrefix` direto em `contexts/*/features/**`.
