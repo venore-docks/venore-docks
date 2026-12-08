@@ -1,8 +1,8 @@
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCache } from "../../../../../infrastructure/cache/memory-cache";
 import { assertCmsCategoryScope } from "../../../shared/scoped-authorization";
 import { deleteEntryById, findEntryById } from "./store";
 import type { DeleteEntryCommand, DeleteEntryResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 // C6 (docs/implementation-roadmap.md, Fase 3): só entry arquivada pode ser deletada
 // definitivamente — draft/scheduled/published precisam passar por archive-entry antes.
@@ -40,7 +40,7 @@ export async function deleteEntry(command: DeleteEntryCommand): Promise<DeleteEn
 
   // Exclusão derruba as linhas do junction junto (onDelete: cascade) — entryCount por tag
   // (Fase 3/C8) fica desatualizado no cache até esta invalidação.
-  invalidateCache("cms:content-types");
+  await invalidateCmsCache("contentTypes");
 
   endOperation(handle, { success: true });
   return { success: true, data: undefined };

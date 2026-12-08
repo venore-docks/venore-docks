@@ -1,9 +1,9 @@
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCacheByPrefix } from "../../../../../infrastructure/cache/memory-cache";
 import { canPublishInCategory, isLive } from "../../../shared/entry-revisions";
 import { assertCmsCategoryScope } from "../../../shared/scoped-authorization";
 import { findEntryById, markEntryArchived } from "./store";
 import type { ArchiveEntryCommand, ArchiveEntryResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function archiveEntry(command: ArchiveEntryCommand): Promise<ArchiveEntryResult> {
   const handle = beginOperation({
@@ -49,8 +49,7 @@ export async function archiveEntry(command: ArchiveEntryCommand): Promise<Archiv
   // publish-entry/update-entry (docs/venore-docks.md — Cache), aplicada sempre (mais simples do
   // que checar se existing.status === "published" e nunca incorreta: invalidar cache que já
   // estava vazio/frio não tem custo relevante).
-  invalidateCacheByPrefix("cms:entries:published");
-  invalidateCacheByPrefix("cms:navigation");
+  await invalidateCmsCache("entries", "navigation");
 
   endOperation(handle, { success: true });
   return { success: true, data: entry };

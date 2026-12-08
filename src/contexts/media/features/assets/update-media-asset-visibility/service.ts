@@ -1,10 +1,8 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { canManageAsset } from "../../../shared/can-read-asset";
 import { resolveAssetUrl } from "../../../asset-url";
 import { findAssetById, updateAssetVisibility } from "./store";
 import type { UpdateMediaAssetVisibilityCommand, UpdateMediaAssetVisibilityResult } from "./types";
-
-const MEDIA_LIST_CACHE_PREFIX = "media:assets:";
+import { invalidateMediaLibraryCache } from "../../../cache";
 
 // "Não encontrado" cobre tanto arquivo inexistente quanto ator sem direito de editar (nem dono,
 // nem media.manage) — nunca confirma pra quem pergunta que um asset privado de outro ator existe.
@@ -27,7 +25,7 @@ export async function updateMediaAssetVisibility(command: UpdateMediaAssetVisibi
   // autorizada (e vice-versa). Cópias já baixadas/cacheadas da URL antiga não são revogadas.
   const url = resolveAssetUrl({ id: media.id, pathname: media.pathname, visibility: command.visibility });
   const updated = await updateAssetVisibility(command.id, command.visibility, url);
-  invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+  await invalidateMediaLibraryCache();
 
   return { success: true, data: updated };
 }

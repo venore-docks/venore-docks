@@ -1,4 +1,5 @@
 import { getCache, setCache } from "../../../../../infrastructure/cache/memory-cache";
+import { syncCmsCache } from "../../../cache";
 import { findPublishedEntryByCategoryAndSlug } from "./store";
 import type { EntryRecord } from "../../../contracts/types";
 import type { GetPublishedEntryBySlugQuery, GetPublishedEntryBySlugResult } from "./types";
@@ -10,15 +11,15 @@ const PUBLISHED_ENTRY_BY_SLUG_CACHE_TTL_SECONDS = 60;
 type CachedLookup = { record: EntryRecord | null };
 
 function cacheKeyFor(categoryId: string | null, slug: string): string {
-  // Prefixo "cms:entries:published" de propósito: publish-entry e update-entry já chamam
-  // invalidateCacheByPrefix("cms:entries:published") hoje, então essa chave é invalidada de graça
-  // sempre que uma entry publicada muda, sem precisar tocar nesses dois services de novo.
+  // Prefixo "cms:entries:published" de propósito: é a área "entries" de contexts/cms/cache.ts, que
+  // toda escrita de entrada publicada já invalida (em todas as instâncias).
   return `cms:entries:published:by-slug:${categoryId ?? "*"}:${slug}`;
 }
 
 export async function getPublishedEntryBySlug(
   query: GetPublishedEntryBySlugQuery,
 ): Promise<GetPublishedEntryBySlugResult> {
+  await syncCmsCache();
   const cacheKey = cacheKeyFor(query.categoryId, query.slug);
   const cached = getCache<CachedLookup>(cacheKey);
   if (cached) {

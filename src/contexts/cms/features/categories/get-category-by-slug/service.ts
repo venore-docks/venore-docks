@@ -1,4 +1,5 @@
 import { getCache, setCache } from "../../../../../infrastructure/cache/memory-cache";
+import { syncCmsCache } from "../../../cache";
 import { findCategoryBySlug } from "./store";
 import type { CategoryRecord } from "../../../contracts/types";
 import type { GetCategoryBySlugQuery, GetCategoryBySlugResult } from "./types";
@@ -15,6 +16,7 @@ function cacheKeyFor(slug: string): string {
 }
 
 export async function getCategoryBySlug(query: GetCategoryBySlugQuery): Promise<GetCategoryBySlugResult> {
+  await syncCmsCache();
   const cacheKey = cacheKeyFor(query.slug);
   const cached = getCache<CachedLookup>(cacheKey);
   if (cached) {

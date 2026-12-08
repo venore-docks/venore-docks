@@ -31,6 +31,7 @@ export default defineConfig({
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
     exclude: [...configDefaults.exclude, "src/**/*.integration.test.{ts,tsx}"],
     passWithNoTests: true,
+    setupFiles: ["./src/test-support/unit-setup.ts"],
     env: loadEnv("", process.cwd(), ""),
     // fileParallelism: false (implícito no projeto) + vários plugins sincronizados num único
     // processo: o PRIMEIRO `await import()` de um módulo que puxa um grafo grande (SDK + contexts)

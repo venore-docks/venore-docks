@@ -1,4 +1,5 @@
 import { getCache, setCache } from "@/infrastructure/cache/memory-cache";
+import { syncMediaCache } from "../../../cache";
 import { findAllAssets } from "./store";
 import { attachAssetVariants } from "../../../shared/attach-asset-variants";
 import type { MediaAsset } from "../../../contracts/types";
@@ -26,6 +27,7 @@ function cacheKeyFor(scope: MediaActorScope, query: ListMediaAssetsQuery): strin
 }
 
 export async function listMediaAssets(scope: MediaActorScope, query: ListMediaAssetsQuery = {}): Promise<ListMediaAssetsResult> {
+  await syncMediaCache();
   const cacheKey = cacheKeyFor(scope, query);
   const cached = getCache<MediaAsset[]>(cacheKey);
   if (cached) {

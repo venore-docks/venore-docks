@@ -1,7 +1,7 @@
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCache } from "../../../../../infrastructure/cache/memory-cache";
 import { findContentTypeByKey, insertContentType } from "./store";
 import type { CreateContentTypeCommand, CreateContentTypeResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function createContentType(command: CreateContentTypeCommand): Promise<CreateContentTypeResult> {
   const handle = beginOperation({
@@ -27,7 +27,7 @@ export async function createContentType(command: CreateContentTypeCommand): Prom
   });
 
   // Invalidação é responsabilidade de quem escreve (docs/venore-docks.md — Cache).
-  invalidateCache("cms:content-types");
+  await invalidateCmsCache("contentTypes");
 
   endOperation(handle, { success: true });
   return { success: true, data: contentType };

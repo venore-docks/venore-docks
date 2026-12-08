@@ -1,9 +1,9 @@
 import { getMediaAsset } from "@/contexts/media";
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCache } from "../../../../../infrastructure/cache/memory-cache";
 import { assertCmsCategoryScope } from "../../../shared/scoped-authorization";
 import { findEntryByCategoryAndSlug, insertEntry } from "./store";
 import type { CreateEntryCommand, CreateEntryResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function createEntry(command: CreateEntryCommand): Promise<CreateEntryResult> {
   const handle = beginOperation({
@@ -59,7 +59,7 @@ export async function createEntry(command: CreateEntryCommand): Promise<CreateEn
   // Entry nasce "draft" — não afeta a lista pública de published. listContentTypes cacheia
   // entryCount por tag (Fase 3/C8) junto do catálogo, então toda entry nova precisa invalidar
   // essa chave mesmo sem publicar nada (docs/venore-docks.md — Cache).
-  invalidateCache("cms:content-types");
+  await invalidateCmsCache("contentTypes");
 
   endOperation(handle, { success: true });
   return { success: true, data: entry };

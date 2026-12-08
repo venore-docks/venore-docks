@@ -1,8 +1,8 @@
 import { and, eq, inArray, lte, or } from "drizzle-orm";
 import { db } from "@/infrastructure/database/client";
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { entries } from "./database/schema";
 import { inProcessJobsEnabled } from "@/shared/in-process-jobs";
+import { invalidateCmsCache } from "./cache";
 
 // Varredura de agendamento (Fase 2/C5 — docs/implementation-roadmap.md): transição automática
 // scheduled -> published e (scheduled | published) -> archived, quando a data agendada já
@@ -33,8 +33,7 @@ export async function processScheduledEntries(now: Date = new Date()): Promise<{
         ),
       );
 
-    invalidateCacheByPrefix("cms:entries:published");
-    invalidateCacheByPrefix("cms:navigation");
+    await invalidateCmsCache("entries", "navigation");
   }
 
   const dueArchive = await db
@@ -58,8 +57,7 @@ export async function processScheduledEntries(now: Date = new Date()): Promise<{
         ),
       );
 
-    invalidateCacheByPrefix("cms:entries:published");
-    invalidateCacheByPrefix("cms:navigation");
+    await invalidateCmsCache("entries", "navigation");
   }
 
   return { published: duePublish.length, archived: dueArchive.length };

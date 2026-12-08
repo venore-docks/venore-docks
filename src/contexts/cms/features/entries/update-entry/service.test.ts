@@ -110,7 +110,7 @@ describe("updateEntry", () => {
     const { updateEntry } = await import("./service");
     await updateEntry({ id: "entry-1", contentTypeIds: ["ct-2"], actorId: "actor-1" });
 
-    expect(invalidateCache).toHaveBeenCalledWith("cms:content-types");
+    expect(invalidateCacheByPrefix).toHaveBeenCalledWith("cms:content-types");
   });
 
   it("does not touch the tag entryCount cache when contentTypeIds is not part of the update", async () => {
@@ -120,7 +120,7 @@ describe("updateEntry", () => {
     const { updateEntry } = await import("./service");
     await updateEntry({ id: "entry-1", title: "Updated", actorId: "actor-1" });
 
-    expect(invalidateCache).not.toHaveBeenCalled();
+    expect(invalidateCacheByPrefix).not.toHaveBeenCalledWith("cms:content-types");
   });
 
   it("invalidates the navigation cache when a published entry's address (slug) changes", async () => {

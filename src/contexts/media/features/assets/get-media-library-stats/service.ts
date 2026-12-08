@@ -1,4 +1,5 @@
 import { getCache, setCache } from "@/infrastructure/cache/memory-cache";
+import { syncMediaCache } from "../../../cache";
 import { findAssetStatRows } from "./store";
 import type { MediaActorScope } from "../../../resolve-media-actor-scope";
 import type { GetMediaLibraryStatsResult, MediaLibraryStats } from "./types";
@@ -12,6 +13,7 @@ function cacheKeyFor(scope: MediaActorScope): string {
 }
 
 export async function getMediaLibraryStats(scope: MediaActorScope): Promise<GetMediaLibraryStatsResult> {
+  await syncMediaCache();
   const cacheKey = cacheKeyFor(scope);
   const cached = getCache<MediaLibraryStats>(cacheKey);
   if (cached) return { success: true, data: cached };

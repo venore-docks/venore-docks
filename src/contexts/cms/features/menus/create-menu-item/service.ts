@@ -1,8 +1,8 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { beginOperation, endOperation } from "@/observability";
 import { MAX_MENU_ITEM_DEPTH, wouldExceedMaxDepth } from "../../../menu-tree";
 import { findEntryExists, findMenuById, findMenuItemsByMenuId, insertMenuItem } from "./store";
 import type { CreateMenuItemCommand, CreateMenuItemResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 // id sentinela: nunca colide com um uuid real, usado só pra calcular a profundidade de um item
 // que ainda não foi inserido (ver menu-tree.ts — subtreeHeight de um id ausente é sempre 1).
@@ -73,7 +73,7 @@ export async function createMenuItem(command: CreateMenuItemCommand): Promise<Cr
     openInNewTab: command.openInNewTab ?? false,
   });
 
-  invalidateCacheByPrefix("cms:navigation");
+  await invalidateCmsCache("navigation");
 
   endOperation(handle, { success: true });
   return { success: true, data: item };

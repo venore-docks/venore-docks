@@ -1,8 +1,8 @@
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCacheByPrefix } from "../../../../../infrastructure/cache/memory-cache";
 import { assertCmsCategoryScope } from "../../../shared/scoped-authorization";
 import { findCategoryByKey, findCategoryBySlug, insertCategory } from "./store";
 import type { CreateCategoryCommand, CreateCategoryResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function createCategory(command: CreateCategoryCommand): Promise<CreateCategoryResult> {
   const handle = beginOperation({
@@ -48,7 +48,7 @@ export async function createCategory(command: CreateCategoryCommand): Promise<Cr
   });
 
   // Invalidação é responsabilidade de quem escreve (docs/venore-docks.md — Cache).
-  invalidateCacheByPrefix("cms:categories");
+  await invalidateCmsCache("categories");
 
   endOperation(handle, { success: true });
   return { success: true, data: category };

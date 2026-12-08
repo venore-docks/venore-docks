@@ -1,7 +1,7 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { beginOperation, endOperation } from "@/observability";
 import { findEntryExists, findMenuItemById, updateMenuItemFields } from "./store";
 import type { UpdateMenuItemCommand, UpdateMenuItemResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function updateMenuItem(command: UpdateMenuItemCommand): Promise<UpdateMenuItemResult> {
   const handle = beginOperation({
@@ -48,7 +48,7 @@ export async function updateMenuItem(command: UpdateMenuItemCommand): Promise<Up
       : {}),
   });
 
-  invalidateCacheByPrefix("cms:navigation");
+  await invalidateCmsCache("navigation");
 
   endOperation(handle, { success: true });
   return { success: true, data: item };

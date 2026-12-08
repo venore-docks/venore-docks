@@ -1,4 +1,3 @@
-import { invalidateCacheByPrefix } from "../../../../../infrastructure/cache/memory-cache";
 import { beginOperation, endOperation } from "@/observability";
 import { compositionSchema } from "../../../contracts/block";
 import { canPublishInCategory, isLive, recordProposal, recordSnapshot, stateOf } from "../../../shared/entry-revisions";
@@ -6,6 +5,7 @@ import { assertCmsCategoryScope } from "../../../shared/scoped-authorization";
 import { validateComposition } from "../../../validate-composition";
 import { findEntryById, saveEntryComposition } from "./store";
 import type { UpdateEntryCompositionCommand, UpdateEntryCompositionResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function updateEntryComposition(
   command: UpdateEntryCompositionCommand,
@@ -61,8 +61,7 @@ export async function updateEntryComposition(
   // Entry no ar: a página pública e os menus (âncoras de htmlId) estão em cache — mesmo critério de
   // update-entry/publish-entry. Sem isso o site seguia mostrando a versão anterior por até 60 s.
   if (isLive(existing)) {
-    invalidateCacheByPrefix("cms:entries:published");
-    invalidateCacheByPrefix("cms:navigation");
+    await invalidateCmsCache("entries", "navigation");
   }
 
   endOperation(handle, { success: true });

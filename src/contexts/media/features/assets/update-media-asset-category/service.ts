@@ -1,9 +1,7 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { canManageAsset } from "../../../shared/can-read-asset";
 import { findAssetById, findCategoryById, updateCategoryOnAsset } from "./store";
 import type { UpdateMediaAssetCategoryCommand, UpdateMediaAssetCategoryResult } from "./types";
-
-const MEDIA_LIST_CACHE_PREFIX = "media:assets:";
+import { invalidateMediaLibraryCache } from "../../../cache";
 
 export async function updateMediaAssetCategory(command: UpdateMediaAssetCategoryCommand): Promise<UpdateMediaAssetCategoryResult> {
   const media = await findAssetById(command.id);
@@ -31,7 +29,7 @@ export async function updateMediaAssetCategory(command: UpdateMediaAssetCategory
   }
 
   const updated = await updateCategoryOnAsset(command.id, command.categoryId);
-  invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+  await invalidateMediaLibraryCache();
 
   return { success: true, data: updated };
 }

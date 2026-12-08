@@ -14,6 +14,16 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.45] - 2026-12-07
+
+### Fixed
+- **Cache de CMS e mídia invalidado em todas as instâncias.** Publicar, editar, arquivar ou agendar uma entrada, mexer em menus, tipos de conteúdo, categorias ou na biblioteca de mídia limpava o cache só da instância que atendeu a escrita; as outras serviam o valor antigo até o TTL (30 s a 5 min). Agora a escrita publica a área em `platform.cache_versions` e cada instância confere, no máximo a cada 5 s, com uma consulta só (`infrastructure/cache/shared-cache.ts`; catálogos em `contexts/cms/cache.ts` e `contexts/media/cache.ts`). Sem migration.
+
+### Added
+- **Limite de tamanho no cache em memória** (despejo do menos usado; padrão 5000 entradas, `VENORE_CACHE_MAX_ENTRIES`, 0 desliga) e contadores de acerto/falha/despejo (`getCacheStats`).
+- **SDK de plugin:** `registerSharedCacheNamespaces`, `syncSharedCache` e `invalidateSharedCache` para plugins invalidarem o próprio cache em todas as instâncias. `getCache`/`setCache` continuam exportados.
+- Revisão do desenho de cache e plano de sites públicos: `docs/cache-redesign.md`, `docs/plano-sites-publicos.md`.
+
 ## [0.9.44] - 2026-12-07
 
 ### Fixed

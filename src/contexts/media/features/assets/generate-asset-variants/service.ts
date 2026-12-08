@@ -1,12 +1,10 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { storagePort } from "@/infrastructure/storage";
 import { beginOperation, endOperation } from "@/observability";
 import { MEDIA_VARIANT_CONTENT_TYPE, encodeImageVariants, supportsImageVariants, variantPathname } from "../../../image-variants";
 import { findVariantsByAssetIds, insertVariants, type AssetVariantRow } from "../../../shared/asset-variants-store";
 import { findVariantSourceAsset, markVariantsProcessed } from "./store";
 import type { GenerateAssetVariantsCommand, GenerateAssetVariantsResult } from "./types";
-
-const MEDIA_LIST_CACHE_PREFIX = "media:assets:";
+import { invalidateMediaLibraryCache } from "../../../cache";
 
 // Gera e grava as cópias WebP redimensionadas de um asset de imagem (image-variants.ts). Chamado
 // logo depois de todo upload de imagem e pelo backfill do /admin/media. Sem autorização aqui: só
@@ -75,7 +73,7 @@ export async function generateAssetVariants(command: GenerateAssetVariantsComman
     }
     await insertVariants(rows);
     await markVariantsProcessed(asset, { width: encoded.width, height: encoded.height });
-    if (rows.length > 0) invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+    if (rows.length > 0) await invalidateMediaLibraryCache();
 
     endOperation(handle, { success: true });
     return { success: true, data: { generated: rows.length, skipped: rows.length === 0 } };

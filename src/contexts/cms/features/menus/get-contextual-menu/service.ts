@@ -1,5 +1,6 @@
 import { getCache, setCache } from "@/infrastructure/cache/memory-cache";
 import { normalizePathPrefix } from "@/shared/normalize-path-prefix";
+import { syncCmsCache } from "../../../cache";
 import { getActorPermissionKeys } from "../../../actor-permission-keys";
 import { filterMenuTreeByPermission, resolvePublicMenuTree } from "../../../menu-resolution";
 import type { PreResolvedMenuItem } from "../../../menu-resolution";
@@ -56,6 +57,7 @@ async function resolvePreFilteredTree(menuId: string): Promise<PreResolvedMenuIt
 }
 
 export async function getContextualMenu(query: GetContextualMenuQuery): Promise<GetContextualMenuResult> {
+  await syncCmsCache();
   let candidates = getCache<Array<{ id: string; scopePath: string }>>(CONTEXTUAL_INDEX_CACHE_KEY);
   if (!candidates) {
     candidates = await findContextualMenus();

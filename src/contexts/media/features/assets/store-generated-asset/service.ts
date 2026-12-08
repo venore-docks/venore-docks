@@ -1,5 +1,4 @@
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { storagePort } from "@/infrastructure/storage";
 import { computeSha256Hex } from "@/infrastructure/storage/checksum";
 import { getOrCreateReservedCategory } from "../../../get-or-create-reserved-category";
@@ -16,8 +15,8 @@ import type {
   StoreGeneratedAssetCommand,
   StoreGeneratedAssetResult,
 } from "./types";
+import { invalidateMediaLibraryCache } from "../../../cache";
 
-const MEDIA_LIST_CACHE_PREFIX = "media:assets:";
 const SYSTEM_ACTOR = { id: "system", type: "system" } as const;
 
 function sanitizeFilename(filename: string): string {
@@ -57,7 +56,7 @@ export async function storeGeneratedAsset(command: StoreGeneratedAssetCommand): 
     uploadedBy: null,
   });
 
-  invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+  await invalidateMediaLibraryCache();
   endOperation(handle, { success: true });
   return { success: true, data: asset };
 }
@@ -70,7 +69,7 @@ export async function deleteGeneratedAssets(command: DeleteGeneratedAssetsComman
   }
   for (const asset of found) await storagePort.remove(asset.pathname);
   await hardDeleteAssets(found.map((asset) => asset.id));
-  if (found.length > 0) invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+  if (found.length > 0) await invalidateMediaLibraryCache();
   endOperation(handle, { success: true });
   return { success: true, data: { deleted: found.length } };
 }

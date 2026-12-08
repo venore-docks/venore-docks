@@ -5,9 +5,9 @@ vi.mock("@/observability", () => ({
   endOperation: vi.fn(),
 }));
 
-const invalidateCache = vi.fn();
+const invalidateCacheByPrefix = vi.fn();
 vi.mock("../../../../../infrastructure/cache/memory-cache", () => ({
-  invalidateCache: (...args: unknown[]) => invalidateCache(...args),
+  invalidateCacheByPrefix: (...args: unknown[]) => invalidateCacheByPrefix(...args),
 }));
 
 const findContentTypeById = vi.fn();
@@ -29,7 +29,7 @@ describe("deleteContentType", () => {
     findContentTypeById.mockReset().mockResolvedValue(contentType("tag-1"));
     findExclusivelyTaggedEntryIds.mockReset().mockResolvedValue([]);
     removeContentType.mockReset().mockResolvedValue(undefined);
-    invalidateCache.mockReset();
+    invalidateCacheByPrefix.mockReset();
   });
 
   it("rejects when the tag being deleted does not exist", async () => {
@@ -66,7 +66,7 @@ describe("deleteContentType", () => {
 
     expect(result.success).toBe(true);
     expect(removeContentType).toHaveBeenCalledWith("tag-1", null);
-    expect(invalidateCache).toHaveBeenCalledWith("cms:content-types");
+    expect(invalidateCacheByPrefix).toHaveBeenCalledWith("cms:content-types");
   });
 
   it("rejects a reassignment target equal to the tag being deleted", async () => {

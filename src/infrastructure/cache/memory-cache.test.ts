@@ -56,6 +56,38 @@ describe("memory-cache", () => {
     expect(getCache("nav:main")).toBe("nav");
   });
 
+  it("evicts the least recently used key once the entry limit is reached", async () => {
+    delete (globalThis as { __venoreMemoryCacheState?: unknown }).__venoreMemoryCacheState;
+    vi.stubEnv("VENORE_CACHE_MAX_ENTRIES", "3");
+    try {
+      const { getCache, setCache, getCacheStats } = await import("./memory-cache");
+      setCache("a", 1, 60);
+      setCache("b", 2, 60);
+      setCache("c", 3, 60);
+      expect(getCache("a")).toBe(1); // "a" passa a ser o mais recente; "b" vira o mais antigo
+
+      setCache("d", 4, 60);
+
+      expect(getCache("b")).toBeNull();
+      expect(getCache("a")).toBe(1);
+      expect(getCache("c")).toBe(3);
+      expect(getCache("d")).toBe(4);
+      expect(getCacheStats()).toMatchObject({ size: 3, maxEntries: 3, evictions: 1 });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("counts hits and misses", async () => {
+    delete (globalThis as { __venoreMemoryCacheState?: unknown }).__venoreMemoryCacheState;
+    const { getCache, setCache, getCacheStats } = await import("./memory-cache");
+    setCache("key-1", "value", 60);
+    getCache("key-1");
+    getCache("missing");
+
+    expect(getCacheStats()).toMatchObject({ hits: 1, misses: 1 });
+  });
+
   it("lets different keys expire independently based on their own TTL", async () => {
     const { getCache, setCache } = await import("./memory-cache");
     setCache("short-lived", "value", 10);

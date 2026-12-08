@@ -1,9 +1,9 @@
 import { beginOperation, endOperation, recordAuditEvent } from "@/observability";
-import { invalidateCache, invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { canPublishInCategory, findRevision, isLive, recordProposal, recordSnapshot } from "../../../shared/entry-revisions";
 import { assertCmsCategoryScope } from "../../../shared/scoped-authorization";
 import { applyRevisionState, findEntryById, slugTakenByAnotherEntry } from "./store";
 import type { ApplyEntryRevisionCommand, ApplyEntryRevisionResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 // Aplica uma PROPOSTA pendente (exige poder publicar) ou RESTAURA um snapshot do histórico. Em
 // ambos os casos o estado atual vira um snapshot antes — nada se perde.
@@ -49,10 +49,9 @@ export async function applyEntryRevision(command: ApplyEntryRevisionCommand): Pr
   if (!applied) return fail("cms.revisions.already_resolved", "Esta proposta já foi resolvida por outra pessoa.");
 
   if (isLive(entry)) {
-    invalidateCacheByPrefix("cms:entries:published");
-    invalidateCacheByPrefix("cms:navigation");
+    await invalidateCmsCache("entries", "navigation");
   }
-  if (revision.contentTypeIds) invalidateCache("cms:content-types");
+  if (revision.contentTypeIds) await invalidateCmsCache("contentTypes");
 
   const summary =
     revision.kind === "proposal"

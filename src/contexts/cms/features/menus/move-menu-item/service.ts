@@ -1,8 +1,8 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { beginOperation, endOperation } from "@/observability";
 import { MAX_MENU_ITEM_DEPTH, wouldCreateCycle, wouldExceedMaxDepth } from "../../../menu-tree";
 import { applyMenuItemPositions, findMenuItemById, findMenuItemsByMenuId } from "./store";
 import type { MoveMenuItemCommand, MoveMenuItemResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function moveMenuItem(command: MoveMenuItemCommand): Promise<MoveMenuItemResult> {
   const handle = beginOperation({
@@ -55,7 +55,7 @@ export async function moveMenuItem(command: MoveMenuItemCommand): Promise<MoveMe
   const updates = computePositionUpdates(siblings, command.id, command.parentId, command.order);
   const updated = await applyMenuItemPositions(updates);
 
-  invalidateCacheByPrefix("cms:navigation");
+  await invalidateCmsCache("navigation");
 
   endOperation(handle, { success: true });
   return { success: true, data: updated };

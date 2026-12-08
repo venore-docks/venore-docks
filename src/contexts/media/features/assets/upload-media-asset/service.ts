@@ -1,5 +1,4 @@
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { storagePort } from "@/infrastructure/storage";
 import { computeSha256Hex } from "@/infrastructure/storage/checksum";
 import { validateMediaUploadCandidate } from "../request-media-upload-ticket/service";
@@ -12,8 +11,7 @@ import { resolveAssetUrl } from "../../../asset-url";
 import { generateAssetVariants } from "../generate-asset-variants/service";
 import { normalizeImageOriginal, normalizedFilename } from "../../../image-original";
 import { attachAssetVariantsToOne } from "../../../shared/attach-asset-variants";
-
-const MEDIA_LIST_CACHE_PREFIX = "media:assets:";
+import { invalidateMediaLibraryCache } from "../../../cache";
 
 function sanitizeFilename(filename: string): string {
   return filename.replace(/[^a-zA-Z0-9.\-_]/g, "_");
@@ -91,7 +89,7 @@ export async function uploadMediaAsset(command: UploadMediaAssetCommand): Promis
   // aqui não derruba o upload: o asset serve o original e o backfill do /admin/media tenta de novo.
   await generateAssetVariants({ assetId: asset.id, data: dataToStore });
 
-  invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+  await invalidateMediaLibraryCache();
   endOperation(handle, { success: true });
   return { success: true, data: (await attachAssetVariantsToOne(asset)) ?? asset };
 }

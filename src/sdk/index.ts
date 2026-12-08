@@ -16,6 +16,15 @@
 export type { OperationResult } from "@/shared/types";
 export { db } from "@/infrastructure/database/client";
 export { getCache, setCache, invalidateCache, invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
+// Invalidação que vale em todas as instâncias (os quatro acima são só da instância atual). Plugin
+// registra suas áreas com namespace "plugin.<chave>.<área>" e prefixos "plugin:<chave>:...";
+// leitor chama syncSharedCache() antes de getCache, escritor chama invalidateSharedCache().
+export {
+  registerSharedCacheNamespaces,
+  syncSharedCache,
+  invalidateSharedCache,
+  type SharedCacheNamespace,
+} from "@/infrastructure/cache/shared-cache";
 
 // --- plugin engine / routing ---
 export { isPluginActive } from "@/platform/plugin-engine/is-plugin-active";

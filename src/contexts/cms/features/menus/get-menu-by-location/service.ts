@@ -1,4 +1,5 @@
 import { getCache, setCache } from "@/infrastructure/cache/memory-cache";
+import { syncCmsCache } from "../../../cache";
 import { getActorPermissionKeys } from "../../../actor-permission-keys";
 import { filterMenuTreeByPermission, resolvePublicMenuTree } from "../../../menu-resolution";
 import type { PreResolvedMenuItem } from "../../../menu-resolution";
@@ -13,15 +14,15 @@ function isContentItem(item: MenuItemRecord): item is MenuItemRecord & { targetT
 }
 
 function cacheKeyFor(location: string): string {
-  // Prefixo "cms:navigation" de propósito: toda escrita de menu/item, publish-entry e
-  // update-entry chamam invalidateCacheByPrefix("cms:navigation") — ver
-  // src/contexts/cms/features/menus/*/service.ts e entries/publish-entry|update-entry. Cacheado
+  // Prefixo "cms:navigation" de propósito: é a área "navigation" de contexts/cms/cache.ts, que toda
+  // escrita de menu/item e de entrada publicada invalida (em todas as instâncias). Cacheado
   // aqui é só o resultado independente de ator (conteúdo/visibilidade) — permission é filtrada
   // depois do cache, por request (ver menu-resolution.ts).
   return `cms:navigation:by-location:${location}`;
 }
 
 async function resolvePreFilteredTree(location: GetMenuByLocationQuery["location"]): Promise<PreResolvedMenuItem[]> {
+  await syncCmsCache();
   const cacheKey = cacheKeyFor(location);
   const cached = getCache<PreResolvedMenuItem[]>(cacheKey);
   if (cached) return cached;

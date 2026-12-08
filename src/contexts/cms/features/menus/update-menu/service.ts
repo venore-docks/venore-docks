@@ -1,8 +1,8 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { beginOperation, endOperation } from "@/observability";
 import { normalizePathPrefix } from "@/shared/normalize-path-prefix";
 import { findMenuById, findMenuByScopePath, updateMenuFields } from "./store";
 import type { UpdateMenuCommand, UpdateMenuResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function updateMenu(command: UpdateMenuCommand): Promise<UpdateMenuResult> {
   const handle = beginOperation({
@@ -57,7 +57,7 @@ export async function updateMenu(command: UpdateMenuCommand): Promise<UpdateMenu
     scopePath,
   });
 
-  invalidateCacheByPrefix("cms:navigation");
+  await invalidateCmsCache("navigation");
 
   endOperation(handle, { success: true });
   return { success: true, data: menu };

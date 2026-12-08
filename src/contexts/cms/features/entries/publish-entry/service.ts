@@ -1,6 +1,5 @@
 import { beginOperation, endOperation } from "@/observability";
 import { ROW_BLOCK_KEY, resolveRowColumns } from "@/platform/page-builder/row-columns";
-import { invalidateCacheByPrefix } from "../../../../../infrastructure/cache/memory-cache";
 import type { Block } from "../../../contracts/block";
 import { isBlockConfigured } from "../../../contracts/block-config";
 import type { ResolveBlockDefinition } from "../../../contracts/block-definition";
@@ -8,6 +7,7 @@ import { getEntryComposition as extractComposition } from "../../../contracts/en
 import { assertCmsCategoryScope } from "../../../shared/scoped-authorization";
 import { findEntryById, markEntryPublished } from "./store";
 import type { PublishEntryCommand, PublishEntryResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 // Coluna oculta de uma row (data.columns menor que o número de areas) não é renderizada nem
 // no preview nem na página pública (ver block-renderer.tsx) — resolveRowColumns é a mesma fonte
@@ -93,8 +93,7 @@ export async function publishEntry(command: PublishEntryCommand): Promise<Publis
   // Invalidação é responsabilidade de quem escreve (docs/venore-docks.md — Cache). Publicar
   // afeta a resolução de qualquer item de menu "content" que aponte pra esta entry — gatilho de
   // invalidação da navegação (regra: publicação/despublicação invalida cache de menu).
-  invalidateCacheByPrefix("cms:entries:published");
-  invalidateCacheByPrefix("cms:navigation");
+  await invalidateCmsCache("entries", "navigation");
 
   endOperation(handle, { success: true });
   return { success: true, data: entry };

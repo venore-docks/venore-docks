@@ -1,7 +1,7 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { beginOperation, endOperation } from "@/observability";
 import { deleteMenuById, findMenuById } from "./store";
 import type { DeleteMenuCommand, DeleteMenuResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function deleteMenu(command: DeleteMenuCommand): Promise<DeleteMenuResult> {
   const handle = beginOperation({
@@ -19,7 +19,7 @@ export async function deleteMenu(command: DeleteMenuCommand): Promise<DeleteMenu
 
   await deleteMenuById(command.id);
 
-  invalidateCacheByPrefix("cms:navigation");
+  await invalidateCmsCache("navigation");
 
   endOperation(handle, { success: true });
   return { success: true, data: { id: command.id } };

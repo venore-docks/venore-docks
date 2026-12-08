@@ -1,11 +1,9 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { storagePort } from "@/infrastructure/storage";
 import { beginOperation, endOperation } from "@/observability";
 import { findSoftDeletedAssetById, hardDeleteAssetById } from "./store";
 import { findVariantsByAssetIds } from "../../../shared/asset-variants-store";
 import type { PurgeMediaAssetCommand, PurgeMediaAssetResult } from "./types";
-
-const MEDIA_LIST_CACHE_PREFIX = "media:assets:";
+import { invalidateMediaLibraryCache } from "../../../cache";
 
 // Hard delete real (blob-spec seção 6/7): só age sobre asset já soft-deletado — se o id não
 // corresponde a um asset com `deletedAt` preenchido (inexistente, ou ainda ativo), recusa. Não
@@ -36,7 +34,7 @@ export async function purgeMediaAsset(command: PurgeMediaAssetCommand): Promise<
   }
   await storagePort.remove(asset.pathname);
   await hardDeleteAssetById(command.id);
-  invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+  await invalidateMediaLibraryCache();
 
   endOperation(handle, { success: true });
   return { success: true, data: { id: command.id } };

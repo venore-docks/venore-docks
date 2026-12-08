@@ -1,4 +1,5 @@
 import { getCache, setCache } from "../../../../../infrastructure/cache/memory-cache";
+import { syncCmsCache } from "../../../cache";
 import { findPublishedEntries } from "./store";
 import { toEntryView } from "./view";
 import type { ListEntriesQuery, ListEntriesResult, EntryView } from "./types";
@@ -19,6 +20,7 @@ export async function listEntries(query: ListEntriesQuery): Promise<ListEntriesR
     return { success: true, data: records.map(toEntryView) };
   }
 
+  await syncCmsCache();
   const cacheKey = cacheKeyFor(query);
   const cached = getCache<EntryView[]>(cacheKey);
   if (cached) {

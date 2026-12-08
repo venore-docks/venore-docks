@@ -1,19 +1,18 @@
 import { getCache, setCache } from "../../../../../infrastructure/cache/memory-cache";
+import { syncCmsCache } from "../../../cache";
 import { findAllContentTypesWithEntryCount } from "./store";
 import type { ContentTypeRecord } from "../../../contracts/types";
 import type { ListContentTypesResult } from "./types";
 
 const CONTENT_TYPES_CACHE_KEY = "cms:content-types";
-// 30s, não 300s: cache in-memory é por processo (infrastructure/cache/memory-cache.ts) — em
-// produção com mais de uma instância, invalidateCache("cms:content-types") em create-content-type
-// só limpa a instância que atendeu aquela escrita, nunca as outras. TTL alto deixava uma tag recém
-// criada sumida das outras instâncias por até 5min (sintoma reportado: "demora muito pra
-// aparecer" no seletor de tags de create-entry-form/edit-entry-form). 30s é o mesmo piso já usado
-// por get-menu-by-location/get-contextual-menu — bound curto o bastante pra não incomodar, ainda
-// assim poupa leitura repetida na mesma instância.
+// 30s: a contagem de entradas por tipo muda a cada entrada criada/excluída. A invalidação por
+// escrita já atravessa instâncias (contexts/cms/cache.ts, até ~5 s nas outras); o TTL curto é só
+// rede de segurança, mantido do tempo em que a invalidação era local (sintoma antigo: tag recém
+// criada sumida das outras instâncias no seletor de tags dos formulários de entrada).
 const CONTENT_TYPES_CACHE_TTL_SECONDS = 30;
 
 export async function listContentTypes(): Promise<ListContentTypesResult> {
+  await syncCmsCache();
   const cached = getCache<Array<ContentTypeRecord & { entryCount: number }>>(CONTENT_TYPES_CACHE_KEY);
   if (cached) {
     return { success: true, data: cached };

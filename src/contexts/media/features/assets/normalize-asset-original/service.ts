@@ -1,12 +1,10 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { storagePort } from "@/infrastructure/storage";
 import { computeSha256Hex } from "@/infrastructure/storage/checksum";
 import { beginOperation, endOperation } from "@/observability";
 import { normalizeImageOriginal, normalizedFilename, supportsOriginalNormalization } from "../../../image-original";
 import { findOriginalSourceAsset, updateNormalizedOriginal } from "./store";
 import type { NormalizeAssetOriginalCommand, NormalizeAssetOriginalResult } from "./types";
-
-const MEDIA_LIST_CACHE_PREFIX = "media:assets:";
+import { invalidateMediaLibraryCache } from "../../../cache";
 
 // Versão "depois do upload" do ajuste de original (image-original.ts), pro upload direto ao Blob:
 // os bytes nunca passaram pelo servidor, então lê do storage, ajusta e regrava NA MESMA key.
@@ -61,7 +59,7 @@ export async function normalizeAssetOriginal(command: NormalizeAssetOriginalComm
       width: normalized.width,
       height: normalized.height,
     });
-    invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+    await invalidateMediaLibraryCache();
 
     endOperation(handle, { success: true });
     return { success: true, data: { changed: true, data: normalized.data } };

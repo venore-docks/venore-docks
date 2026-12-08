@@ -1,9 +1,7 @@
-import { invalidateCacheByPrefix } from "@/infrastructure/cache/memory-cache";
 import { beginOperation, endOperation } from "@/observability";
 import type { OperationResult } from "@/shared/types";
 import { restrictAssetsInCategory } from "./store";
-
-const MEDIA_LIST_CACHE_PREFIX = "media:assets:";
+import { invalidateMediaLibraryCache } from "../../../cache";
 
 // Aplica a restrição de uma categoria reservada aos arquivos que JÁ existem nela (ex: currículos
 // enviados antes de o vagas declarar manifest.restrictedUploadCategories). Sem ator: é composição
@@ -19,7 +17,7 @@ export async function restrictReservedCategoryAssets(command: {
     kind: "write",
   });
   const restricted = await restrictAssetsInCategory(command.categoryKey, command.accessPermission);
-  if (restricted > 0) invalidateCacheByPrefix(MEDIA_LIST_CACHE_PREFIX);
+  if (restricted > 0) await invalidateMediaLibraryCache();
   endOperation(handle, {
     success: true,
     summary: `${restricted} arquivo(s) da categoria "${command.categoryKey}" marcados como restritos (${command.accessPermission}).`,

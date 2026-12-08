@@ -1,6 +1,6 @@
 {
   "name": "venore-docks-1.0.0",
-  "version": "0.9.44",
+  "version": "0.9.45",
   "private": true,
   "engines": {
     "node": ">=22.12"

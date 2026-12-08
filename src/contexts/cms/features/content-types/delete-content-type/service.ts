@@ -1,7 +1,7 @@
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCache } from "../../../../../infrastructure/cache/memory-cache";
 import { findContentTypeById, findExclusivelyTaggedEntryIds, removeContentType } from "./store";
 import type { DeleteContentTypeCommand, DeleteContentTypeResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function deleteContentType(command: DeleteContentTypeCommand): Promise<DeleteContentTypeResult> {
   const handle = beginOperation({
@@ -55,7 +55,7 @@ export async function deleteContentType(command: DeleteContentTypeCommand): Prom
 
   await removeContentType(command.id, reassignToId);
 
-  invalidateCache("cms:content-types");
+  await invalidateCmsCache("contentTypes");
 
   endOperation(handle, { success: true });
   return { success: true, data: { id: command.id } };

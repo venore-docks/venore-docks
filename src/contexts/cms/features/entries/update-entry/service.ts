@@ -1,10 +1,10 @@
 import { getMediaAsset } from "@/contexts/media";
 import { beginOperation, endOperation } from "@/observability";
-import { invalidateCache, invalidateCacheByPrefix } from "../../../../../infrastructure/cache/memory-cache";
 import { canPublishInCategory, isLive, recordProposal, recordSnapshot } from "../../../shared/entry-revisions";
 import { assertCmsCategoryScope } from "../../../shared/scoped-authorization";
 import { findEntryById, findOtherEntryByCategoryAndSlug, updateEntryFields } from "./store";
 import type { UpdateEntryCommand, UpdateEntryResult } from "./types";
+import { invalidateCmsCache } from "../../../cache";
 
 export async function updateEntry(command: UpdateEntryCommand): Promise<UpdateEntryResult> {
   const handle = beginOperation({
@@ -130,14 +130,13 @@ export async function updateEntry(command: UpdateEntryCommand): Promise<UpdateEn
   // menu "content" que aponte pra esta entry — gatilho de invalidação da navegação (regra:
   // alteração de endereço de conteúdo referenciado invalida cache de menu).
   if (existing.status === "published") {
-    invalidateCacheByPrefix("cms:entries:published");
-    invalidateCacheByPrefix("cms:navigation");
+    await invalidateCmsCache("entries", "navigation");
   }
 
   // listContentTypes cacheia entryCount por tag junto do catálogo (Fase 3/C8) — mudar as tags de
   // uma entry precisa invalidar essa chave mesmo quando nada mais muda.
   if (command.contentTypeIds !== undefined) {
-    invalidateCache("cms:content-types");
+    await invalidateCmsCache("contentTypes");
   }
 
   endOperation(handle, { success: true });
