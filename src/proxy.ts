@@ -1,5 +1,15 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+  EDGE_PAGE_BYPASS_PARAM,
+  EDGE_PAGE_CACHE_HEADER,
+  EDGE_PAGE_CACHE_TAG,
+  EDGE_PAGE_CDN_CACHE_CONTROL,
+  decideEdgePageCache,
+  isEdgePageCacheEnabled,
+  needsEdgeBypassRewrite,
+  type EdgePageCacheRequest,
+} from "@/infrastructure/cache/edge-page-cache";
 import { BREADCRUMB_PATHNAME_HEADER } from "@/platform/breadcrumbs/pathname-header";
 import { INSTALL_PATH_HEADER, INSTALL_QUERY_PARAM, installPagePath } from "@/platform/installable-apps/apps-policy";
 import { buildCspHeaders, generateNonce, resolveCspMode } from "@/platform/security/content-security-policy";
@@ -32,17 +42,46 @@ export function proxy(request: NextRequest) {
   //    é servido pela página /instalar/<key>, com a URL do navegador ainda no escopo do app.
   requestHeaders.delete(INSTALL_PATH_HEADER);
   const installKey = request.nextUrl.searchParams.get(INSTALL_QUERY_PARAM);
+
+  // 5. Cache de página na CDN só para anônimo (infrastructure/cache/edge-page-cache.ts), atrás de flag.
+  const edgeCache = isEdgePageCacheEnabled();
+  const edgeRequest = edgeCache ? toEdgePageCacheRequest(request) : null;
+  const edgeDecision = edgeRequest ? decideEdgePageCache(edgeRequest) : null;
+
   let response: NextResponse;
   if (installKey) {
     requestHeaders.set(INSTALL_PATH_HEADER, request.nextUrl.pathname);
     response = NextResponse.rewrite(new URL(installPagePath(installKey), request.url), { request: { headers: requestHeaders } });
+  } else if (edgeRequest && needsEdgeBypassRewrite(edgeRequest)) {
+    const bypassUrl = request.nextUrl.clone();
+    bypassUrl.searchParams.set(EDGE_PAGE_BYPASS_PARAM, "1");
+    response = NextResponse.rewrite(bypassUrl, { request: { headers: requestHeaders } });
   } else {
     response = NextResponse.next({ request: { headers: requestHeaders } });
   }
   for (const [name, value] of Object.entries(csp.response)) {
     response.headers.set(name, value);
   }
+  if (edgeDecision) {
+    if (edgeDecision.cacheable && !installKey) {
+      response.headers.set("Vercel-CDN-Cache-Control", EDGE_PAGE_CDN_CACHE_CONTROL);
+      response.headers.set("Vercel-Cache-Tag", EDGE_PAGE_CACHE_TAG);
+      response.headers.set(EDGE_PAGE_CACHE_HEADER, "anon");
+    } else {
+      response.headers.set(EDGE_PAGE_CACHE_HEADER, `bypass:${edgeDecision.cacheable ? "install" : edgeDecision.reason}`);
+    }
+  }
   return response;
+}
+
+function toEdgePageCacheRequest(request: NextRequest): EdgePageCacheRequest {
+  return {
+    method: request.method,
+    pathname: request.nextUrl.pathname,
+    hasQuery: request.nextUrl.search.length > 0,
+    cookieNames: request.cookies.getAll().map((cookie) => cookie.name),
+    headerNames: [...request.headers.keys()],
+  };
 }
 
 export const config = {

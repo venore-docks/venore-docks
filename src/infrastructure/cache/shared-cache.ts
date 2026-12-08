@@ -1,4 +1,5 @@
 import { bumpCacheVersions, readCacheVersions } from "./cache-version";
+import { purgeEdgePages } from "./edge-page-cache";
 import { invalidateCacheByPrefix } from "./memory-cache";
 
 // Invalidação do cache em memória que atravessa instâncias (serverless/réplicas), para qualquer
@@ -97,4 +98,7 @@ export async function invalidateSharedCache(namespaces: readonly SharedCacheName
   } catch {
     // ver comentário acima
   }
+  // Páginas anônimas na CDN (experimental, desligado por padrão): toda escrita de dado público as
+  // marca como velhas.
+  await purgeEdgePages();
 }
