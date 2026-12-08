@@ -14,6 +14,11 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.52] - 2026-12-08
+
+### Fixed
+- **Build de produção quebrado (Coolify).** Bump `@venore/plugin-colabora` para v1.33.2: o formulário de avisos do admin importava código de servidor no bundle do cliente; o catálogo de avisos agora fica em módulo próprio. Inclui as v1.33.0 (URL do chamado com o número) e v1.33.1.
+
 ## [0.9.51] - 2026-12-08
 
 ### Fixed

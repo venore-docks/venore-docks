@@ -1,6 +1,6 @@
 {
   "name": "venore-docks-1.0.0",
-  "version": "0.9.51",
+  "version": "0.9.52",
   "private": true,
   "engines": {
     "node": ">=22.12"
@@ -55,7 +55,7 @@
     "@tiptap/starter-kit": "^3.31.3",
     "@tiptap/static-renderer": "^3.31.3",
     "@venore/plugin-branchline": "git+https://github.com/venore-docks/venore-plugin-branchline.git#v0.17.0",
-    "@venore/plugin-colabora": "git+https://github.com/venore-docks/venore-plugin-colabora.git#v1.33.1",
+    "@venore/plugin-colabora": "git+https://github.com/venore-docks/venore-plugin-colabora.git#v1.33.2",
     "@venore/plugin-erasto-league": "git+https://github.com/venore-docks/venore-plugin-erasto-league.git#v0.42.2",
     "@venore/plugin-fem-aniversariantes": "git+https://github.com/venore-docks/venore-plugin-fem-aniversariantes.git#v1.3.0",
     "@venore/plugin-fem-calendario-letivo": "git+https://github.com/venore-docks/venore-plugin-fem-calendario-letivo.git#v0.5.0",
