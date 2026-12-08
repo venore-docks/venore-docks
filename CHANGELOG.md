@@ -15,7 +15,7 @@ continuam propagando por merge.
 ## [Unreleased]
 
 ### Fixed
-- Bump `@venore/plugin-colabora` para v1.33.5: as listas (Início do agente, Atribuídos a mim, Meus chamados, página do agente na Equipe) linkam o chamado pelo número; o Início do gestor não mostra mais a leitura da equipe antiga (cache de até 1 min, descartado pelo webhook do Zammad). Inclui a v1.33.4: o botão "Ativar avisos" do menu lateral saiu do plugin e volta com o core 0.9.54.
+- Bump `@venore/plugin-colabora` para v1.33.6: o número ao lado de cada setor no filtro do Início passa a ser o de chamados em aberto (antes, a quantidade de subsetores). Inclui a v1.33.5: as listas (Início do agente, Atribuídos a mim, Meus chamados, página do agente na Equipe) linkam o chamado pelo número; o Início do gestor não mostra mais a leitura da equipe antiga (cache de até 1 min, descartado pelo webhook do Zammad). Inclui a v1.33.4: o botão "Ativar avisos" do menu lateral saiu do plugin e volta com o core 0.9.54.
 
 ## [0.9.53] - 2026-12-08
 
