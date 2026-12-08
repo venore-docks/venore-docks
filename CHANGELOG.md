@@ -14,6 +14,11 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.50] - 2026-12-08
+
+### Added
+- **`PushToggle variant="prompt"`**: convite dispensável "Ativar avisos" para o usuário ativar o push no próprio aparelho. Some ao ativar ou dispensar (por aparelho), fica oculto se o navegador bloqueou, e no iPhone fora do app instalado explica como instalar. Disponível a plugins por `sdk/ui`.
+
 ## [0.9.49] - 2026-12-08
 
 ### Added

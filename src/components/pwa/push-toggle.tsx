@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Bell, BellOff } from "lucide-react";
+import { Bell, BellOff, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { savePushSubscriptionAction, deletePushSubscriptionAction } from "./push-actions";
@@ -22,17 +22,22 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
-type State = "unsupported" | "loading" | "off" | "on" | "denied";
+type State = "unsupported" | "loading" | "off" | "on" | "denied" | "ios-install";
 
 // "card": bloco com texto e botão (padrão). "nav": linha no formato de item do menu principal (main-nav / gaveta do
 // celular). "icon": só o sino, para cabeçalho de app.
-export type PushToggleVariant = "card" | "nav" | "icon";
+// "prompt": convite dispensável no topo da página; só aparece enquanto o aparelho não ativou (e não bloqueou), some ao
+// ativar ou ao dispensar (lembra por aparelho). No iPhone fora do app instalado, explica como instalar.
+export type PushToggleVariant = "card" | "nav" | "icon" | "prompt";
+
+const DISMISS_KEY = "push-prompt-dismissed";
 
 // `enabled=false` (liga/desliga global do admin, /admin/settings/notifications, lido por quem monta o
 // toggle via `isNotificationsEnabled` de sdk/notifications) esconde o toggle.
 export function PushToggle({ variant = "card", enabled = true }: { variant?: PushToggleVariant; enabled?: boolean } = {}) {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
+  const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
     // Detecção depende de APIs do browser — roda fora do corpo do efeito (setTimeout) pra não ser
@@ -43,8 +48,10 @@ export function PushToggle({ variant = "card", enabled = true }: { variant?: Pus
         "PushManager" in window &&
         "Notification" in window &&
         Boolean(VAPID_PUBLIC);
+      setDismissed(window.localStorage.getItem(DISMISS_KEY) === "1");
       if (!supported) {
-        setState("unsupported");
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+        setState(ios && Boolean(VAPID_PUBLIC) ? "ios-install" : "unsupported");
         return;
       }
       if (Notification.permission === "denied") {
@@ -111,7 +118,43 @@ export function PushToggle({ variant = "card", enabled = true }: { variant?: Pus
     }
   }
 
+  function dismiss() {
+    window.localStorage.setItem(DISMISS_KEY, "1");
+    setDismissed(true);
+  }
+
   if (!enabled || state === "loading" || state === "unsupported") return null;
+
+  if (variant === "prompt") {
+    if (dismissed || state === "on" || state === "denied") return null;
+    return (
+      <div role="region" aria-label="Ativar avisos" className="flex items-start gap-3 rounded-panel border border-border bg-card p-3 text-sm">
+        <Bell className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+        <div className="min-w-0 flex-1 space-y-2">
+          <p className="text-foreground">
+            {state === "ios-install"
+              ? "Para receber avisos no iPhone, instale o app: toque em Compartilhar e depois em Adicionar à Tela de Início."
+              : "Receba um aviso neste aparelho quando houver novidade, mesmo com o site fechado."}
+          </p>
+          {state === "off" && (
+            <Button type="button" size="sm" disabled={busy} onClick={enable}>
+              Ativar avisos
+            </Button>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={dismiss}
+          aria-label="Dispensar"
+          className="grid size-8 shrink-0 place-items-center rounded-full text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+    );
+  }
+
+  if (state === "ios-install") return null;
 
   const label = state === "on" ? "Avisos ativados" : state === "denied" ? "Avisos bloqueados" : "Ativar avisos";
   const hint =
