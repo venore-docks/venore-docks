@@ -52,8 +52,22 @@ as instâncias). Critério: só entra o que é compatível com o que está no ar
 - Testes unitários: `src/test-support/unit-setup.ts` simula `cache-version` para nenhum teste unitário
   tocar o banco.
 
+**Implementado (C1, parte 2: moldura da página, 0.9.46)**
+Cabeçalho, menu e rodapé são iguais para todo visitante do mesmo público; o que muda por pessoa (permissão
+de item de menu, avatar) continua filtrado por requisição. Por isso o cache é de DADO, não de página, e
+vale também para páginas logadas, na Vercel e no Coolify.
+- Marca (`platform/brand/get-brand-config.ts`): era lida ~4 vezes por página (cabeçalho, rodapé,
+  metadados, manifest), cada vez com 7 settings e 2 consultas por mídia escolhida, para todo visitante.
+  Agora: uma vez por requisição (`cache()` do React) e, entre requisições, em memória por 60 s sob
+  `settings:derived:` (`SETTINGS_DERIVED_CACHE_PREFIX`). Salvar qualquer setting limpa esse prefixo na
+  hora; as outras instâncias descartam em até 5 s (versão de settings). Só entra no cache se toda mídia
+  escolhida for pública: mídia restrita resolve diferente por quem pergunta.
+- Página de entrada: a capa era lida duas vezes por requisição (metadados e página); agora uma.
+- Menus já estavam em cache (60 s, com filtro de permissão por requisição).
+
 **Próximos passos, em ordem**
-1. Spike de C2 na CDN da Vercel num deploy de preview (item 5), com teste de vazamento.
+1. ~~Spike de C2 na CDN da Vercel~~ feito (resultado e opções no branch `spike/edge-page-cache`); a produção é Coolify, então C2
+   depende da escolha entre as opções A/B/C para o self-host.
 2. Views por beacon/`after()`; depois, cache de página atrás de flag, ligado só na instância pública.
 3. Settings e RBAC no barramento único; página `/admin/cache` com `getCacheStats` e limpeza manual.
 4. Lint contra `invalidateCacheByPrefix` direto em `contexts/*/features/**`.

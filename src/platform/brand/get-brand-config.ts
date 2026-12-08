@@ -1,5 +1,7 @@
+import { cache } from "react";
 import { getMediaAsset } from "@/contexts/media";
-import { getSetting, registerDefaultSetting } from "@/contexts/settings";
+import { getSetting, registerDefaultSetting, SETTINGS_DERIVED_CACHE_PREFIX, syncSettingsCache } from "@/contexts/settings";
+import { getCache, setCache } from "@/infrastructure/cache/memory-cache";
 import type { HeaderBrandMode } from "@/contexts/themes";
 
 // Conteúdo de marca — nome, logos, favicon, descrição do rodapé. Estética (mode/size/
@@ -67,25 +69,22 @@ async function readStringSetting(key: string, defaultValue: string): Promise<str
   return record.value;
 }
 
-async function resolveMediaUrl(mediaId: string, fallback: string): Promise<string> {
-  if (!mediaId) return fallback;
-  const result = await getMediaAsset({ id: mediaId });
-  if (!result.success || !result.data) return fallback;
-  return result.data.url;
-}
+// `shareable`: o resultado é o mesmo para qualquer visitante. Só é verdade sem mídia escolhida ou com
+// mídia PÚBLICA resolvida: mídia restrita/privada resolve diferente por quem pergunta (anônimo cai no
+// fallback, admin recebe a URL), e esse resultado não pode ir para o cache compartilhado.
+type ResolvedMedia = { url: string | null; shareable: boolean };
 
-// Imagem opcional da identidade: sem mídia escolhida (ou mídia que não resolve), `null` — sem fallback fixo,
-// porque o padrão certo depende de quem consome (manifest, Open Graph, ícone do iOS).
-async function resolveOptionalMediaUrl(mediaId: string): Promise<string | null> {
-  if (!mediaId) return null;
+async function resolveMedia(mediaId: string): Promise<ResolvedMedia> {
+  if (!mediaId) return { url: null, shareable: true };
   const result = await getMediaAsset({ id: mediaId });
-  return result.success && result.data ? result.data.url : null;
+  if (!result.success || !result.data) return { url: null, shareable: false };
+  return { url: result.data.url, shareable: result.data.visibility === "public" };
 }
 
 // `mode` vem do tema ativo (BrandAesthetics.mode, T2) — só é usado aqui pra escolher a extensão
 // certa do fallback de logo quando nenhuma mídia foi selecionada; default "svg" cobre os
 // chamadores que não precisam de precisão de fallback (ex: layout.tsx só lê faviconUrl).
-export async function getBrandConfig(mode: HeaderBrandMode = "svg"): Promise<BrandConfig> {
+async function loadBrandConfig(mode: HeaderBrandMode): Promise<{ config: BrandConfig; shareable: boolean }> {
   const [siteName, logoMediaId, logoScrolledMediaId, faviconMediaId, pwaIconMediaId, ogImageMediaId, footerDescription] = await Promise.all([
     readStringSetting(KEYS.siteName, DEFAULTS.siteName),
     readStringSetting(KEYS.logoMediaId, DEFAULTS.logoMediaId),
@@ -98,23 +97,42 @@ export async function getBrandConfig(mode: HeaderBrandMode = "svg"): Promise<Bra
 
   const fallbackLogo = mode === "png" ? FALLBACK_LOGO_PNG : FALLBACK_LOGO_SVG;
 
-  const [logoUrl, scrolledLogoUrl, faviconUrl, pwaIconUrl, ogImageUrl] = await Promise.all([
-    resolveMediaUrl(logoMediaId, fallbackLogo),
-    resolveMediaUrl(logoScrolledMediaId, FALLBACK_LOGO_SCROLLED_PNG),
-    resolveMediaUrl(faviconMediaId, FALLBACK_FAVICON),
-    resolveOptionalMediaUrl(pwaIconMediaId),
-    resolveOptionalMediaUrl(ogImageMediaId),
-  ]);
+  const [logo, scrolledLogo, favicon, pwaIcon, ogImage] = await Promise.all(
+    [logoMediaId, logoScrolledMediaId, faviconMediaId, pwaIconMediaId, ogImageMediaId].map(resolveMedia),
+  );
 
   return {
-    siteName,
-    logoUrl,
-    scrolledLogoUrl,
-    faviconUrl,
-    pwaIconUrl,
-    ogImageUrl,
-    footerDescription: footerDescription.trim() || DEFAULTS.footerDescription,
+    config: {
+      siteName,
+      logoUrl: logo.url ?? fallbackLogo,
+      scrolledLogoUrl: scrolledLogo.url ?? FALLBACK_LOGO_SCROLLED_PNG,
+      faviconUrl: favicon.url ?? FALLBACK_FAVICON,
+      // Opcionais: sem mídia (ou mídia que não resolve), `null` — sem fallback fixo, porque o padrão
+      // certo depende de quem consome (manifest, Open Graph, ícone do iOS).
+      pwaIconUrl: pwaIcon.url,
+      ogImageUrl: ogImage.url,
+      footerDescription: footerDescription.trim() || DEFAULTS.footerDescription,
+    },
+    shareable: [logo, scrolledLogo, favicon, pwaIcon, ogImage].every((media) => media.shareable),
   };
 }
+
+// A marca entra no cabeçalho, no rodapé, nos metadados, no Open Graph e no manifest: eram ~4 leituras
+// por página, cada uma com 7 settings e 2 consultas por mídia escolhida. Agora: uma por requisição
+// (React cache) e, entre requisições, cache em memória sob o prefixo de derivados de settings —
+// qualquer setting salvo limpa na hora e as outras instâncias descartam em até 5 s. Troca de mídia
+// (mesmo id) aparece pelo TTL.
+const BRAND_CACHE_TTL_SECONDS = 60;
+
+export const getBrandConfig = cache(async (mode: HeaderBrandMode = "svg"): Promise<BrandConfig> => {
+  await syncSettingsCache();
+  const key = `${SETTINGS_DERIVED_CACHE_PREFIX}brand:${mode}`;
+  const cached = getCache<BrandConfig>(key);
+  if (cached) return cached;
+
+  const { config, shareable } = await loadBrandConfig(mode);
+  if (shareable) setCache(key, config, BRAND_CACHE_TTL_SECONDS);
+  return config;
+});
 
 export { KEYS as BRAND_SETTING_KEYS };

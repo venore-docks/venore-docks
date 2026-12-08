@@ -11,6 +11,10 @@ import { forgetConfirmedDefaultSettings } from "./features/register-default-sett
 const VERSION_NAMESPACE = "settings";
 const VERSION_CHECK_INTERVAL_MS = 5 * 1000;
 export const SETTINGS_CACHE_PREFIX = "settings:";
+// Valores DERIVADOS de settings guardados por quem consome (ex.: platform/brand/get-brand-config.ts).
+// Ficam sob o prefixo de settings para cair junto na sincronização entre instâncias; quem grava
+// qualquer setting limpa este prefixo na hora (set-setting).
+export const SETTINGS_DERIVED_CACHE_PREFIX = `${SETTINGS_CACHE_PREFIX}derived:`;
 
 type VersionState = { version: number | null; checkedAt: number };
 

@@ -14,6 +14,12 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.46] - 2026-12-07
+
+### Changed
+- **Cabeçalho, rodapé e metadados sem ida ao banco a cada página.** A marca do site (nome, logos, favicon, ícone do app, imagem de compartilhamento, texto do rodapé) era lida ~4 vezes por página, cada vez com 7 settings e 2 consultas por mídia escolhida, para todo visitante, logado ou não. Agora é lida uma vez por requisição e fica 60 s em memória (`platform/brand/get-brand-config.ts`). Salvar qualquer setting limpa na hora; as outras instâncias descartam em até 5 s. Marca com mídia restrita não entra no cache. Sem migration.
+- A capa de uma entrada é lida uma vez por página (antes, duas: metadados e página).
+
 ## [0.9.45] - 2026-12-07
 
 ### Fixed

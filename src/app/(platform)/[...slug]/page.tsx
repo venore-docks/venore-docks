@@ -72,6 +72,9 @@ export async function generateMetadata({ params, searchParams }: CatchAllProps):
   }
 }
 
+// generateMetadata (imagem de compartilhamento) e a página (capa) leem a mesma mídia no mesmo request.
+const getEntryCoverUrls = cache((mediaId: string) => getMediaAssetUrls({ ids: [mediaId] }));
+
 const isViewerAuthenticated = cache(async (): Promise<boolean> => {
   const currentUser = await getCurrentUser();
   return currentUser.success && Boolean(currentUser.data);
@@ -106,7 +109,7 @@ async function generateCmsMetadata(segments: string[]): Promise<Metadata> {
   if (!(await isVisibleToCurrentViewer(entry))) return {};
 
   const description = extractExcerpt(extractEntryComposition(entry.data), 200) ?? undefined;
-  const coverResult = entry.mediaId ? await getMediaAssetUrls({ ids: [entry.mediaId] }) : null;
+  const coverResult = entry.mediaId ? await getEntryCoverUrls(entry.mediaId) : null;
   const coverUrl = entry.mediaId && coverResult?.success ? coverResult.data[entry.mediaId] : undefined;
   const path = category && segments.length === 2 ? `/${category.slug}/${entry.slug}` : `/${entry.slug}`;
 
@@ -324,7 +327,7 @@ export default async function CatchAllPage({ params, searchParams }: CatchAllPro
   // A entry publicada já veio com `data` — extrair a composição dali evita um segundo SELECT.
   const composition = extractEntryComposition(entry.data);
   const path = entryCategory ? `${entryCategory.href}/${entry.slug}` : `/${entry.slug}`;
-  const coverResult = entry.mediaId ? await getMediaAssetUrls({ ids: [entry.mediaId] }) : null;
+  const coverResult = entry.mediaId ? await getEntryCoverUrls(entry.mediaId) : null;
   const coverUrl = entry.mediaId && coverResult?.success ? (coverResult.data[entry.mediaId] ?? null) : null;
   const view: ThemeEntryView = {
     id: entry.id,
