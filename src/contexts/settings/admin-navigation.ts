@@ -34,4 +34,15 @@ export const settingsAdminNavigationItems: AdminNavItemDefinition[] = [
     order: 35,
     requiredPermission: "settings.manage",
   },
+  {
+    key: "settings.notifications",
+    label: "Notificações",
+    icon: "bell",
+    href: "/admin/settings/notifications",
+    groupKey: "platform",
+    groupLabel: "Plataforma",
+    groupOrder: 10,
+    order: 36,
+    requiredPermission: "settings.manage",
+  },
 ];

@@ -34,6 +34,7 @@ rode `npm run db:update` no terminal do container depois do deploy.
 | `MICROSOFT_ID` / `MICROSOFT_SECRET` / `MICROSOFT_ISSUER` | do app no Entra | — |
 | demais envs da instância | ex: `ZAMMAD_URL`, `ZAMMAD_API_TOKEN` | — |
 | `VENORE_PAGE_CACHE_SECONDS` | opcional, ex. `30`: cache de página para anônimo, só com o nginx de `docs/self-host/page-cache.md` | — |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` / `WEB_PUSH_CONTACT` | notificações push (`npx web-push generate-vapid-keys`; contato `mailto:...`). A chave pública vai no **build** | pública: sim |
 
 Não levar da Vercel: `POSTGRES_*`, `PG*`, `NEON_PROJECT_ID`, `DATABASE_URL_UNPOOLED`,
 `VITE_NEON_AUTH_URL` (integração Neon) e `BLOB_*` (depois da migração de mídia).

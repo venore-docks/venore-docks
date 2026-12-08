@@ -13,4 +13,9 @@ export const settingsBreadcrumbSegments: BreadcrumbSegmentDefinition[] = [
     segments: ["admin", "settings", "apps"],
     label: "Apps instaláveis",
   }),
+  staticBreadcrumbSegment({
+    key: "settings.notifications",
+    segments: ["admin", "settings", "notifications"],
+    label: "Notificações",
+  }),
 ];

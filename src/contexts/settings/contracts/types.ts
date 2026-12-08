@@ -14,6 +14,7 @@ export const CORE_SETTING_NAMESPACES = [
   "header",
   "media",
   "nav",
+  "notifications",
   "platform",
   "privacy",
   "rbac",

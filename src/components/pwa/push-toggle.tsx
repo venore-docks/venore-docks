@@ -28,7 +28,9 @@ type State = "unsupported" | "loading" | "off" | "on" | "denied";
 // celular). "icon": só o sino, para cabeçalho de app.
 export type PushToggleVariant = "card" | "nav" | "icon";
 
-export function PushToggle({ variant = "card" }: { variant?: PushToggleVariant } = {}) {
+// `enabled=false` (liga/desliga global do admin, /admin/settings/notifications, lido por quem monta o
+// toggle via `isNotificationsEnabled` de sdk/notifications) esconde o toggle.
+export function PushToggle({ variant = "card", enabled = true }: { variant?: PushToggleVariant; enabled?: boolean } = {}) {
   const [state, setState] = useState<State>("loading");
   const [busy, setBusy] = useState(false);
 
@@ -109,7 +111,7 @@ export function PushToggle({ variant = "card" }: { variant?: PushToggleVariant }
     }
   }
 
-  if (state === "loading" || state === "unsupported") return null;
+  if (!enabled || state === "loading" || state === "unsupported") return null;
 
   const label = state === "on" ? "Avisos ativados" : state === "denied" ? "Avisos bloqueados" : "Ativar avisos";
   const hint =

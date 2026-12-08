@@ -16,6 +16,8 @@ export type WebPushPayload = {
   // Ícone da notificação (mesma origem, ex.: o do app instalável — sdk/web-push `installableAppIconUrl`).
   // Sem ele, o service worker usa o ícone padrão do core.
   icon?: string;
+  // Origem (key de plugin ou "core"), só pra métrica; o service worker ignora.
+  source?: string;
 };
 
 export type SaveSubscriptionResult = OperationResult<{ id: string }>;

@@ -14,6 +14,11 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.49] - 2026-12-08
+
+### Added
+- **Notificações push com controle de admin** (`/admin/settings/notifications`): liga/desliga global (padrão desligado), liga/desliga por plugin, aviso de VAPID ausente e botão de teste. Plugins notificam por `notify` de `sdk/notifications`, que aplica os gates (global, plugin ativo, plugin não silenciado, VAPID). `PushToggle` ganhou a prop `enabled`. `sdk/web-push` continua expondo o envio cru (plugins existentes, ex: colabora, migram para `notify`). Sem migration; permissão `settings.manage`.
+
 ## [0.9.48] - 2026-12-08
 
 ### Changed
