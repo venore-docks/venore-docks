@@ -52,14 +52,17 @@ export default async function InstallableAppsPage() {
     })),
   );
 
+  const enabledCount = rows.filter((r) => r.enabled).length;
+  const apkCount = rows.filter((r) => r.apk).length;
+
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Apps instaláveis</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Escolha o que pode ser instalado no celular como app, com nome e ícone próprios. No Android, um app com APK enviado é
-          instalado pelo APK; sem APK (e no iPhone ou no computador), pelo navegador. O site não mostra aviso de instalação:
-          compartilhe o endereço <code className="rounded bg-muted px-1 py-0.5 text-xs">/instalar/&lt;app&gt;</code> (público, sem login) de cada app abaixo.
+          {enabledCount} de {rows.length} apps instaláveis · {apkCount} com APK. No Android, o app com APK é instalado pelo APK;
+          os demais, pelo navegador. Compartilhe o link <code className="rounded bg-muted px-1 py-0.5 text-xs">/instalar/&lt;app&gt;</code>{" "}
+          de cada app (público, sem login). Abra um app abaixo para editar.
         </p>
       </div>
 
