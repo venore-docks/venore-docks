@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Colabora — Guia rápido de chamados</title>
+<style>
+@page { size: A4; margin: 0 }
+:root {
+  --bg: oklch(0.99 0.004 219.5); --fg: oklch(0.24 0.03 219.5); --card: #fff;
+  --primary: oklch(0.488 0.089 219.5); --primary-dark: oklch(0.32 0.06 219.5); --primary-soft: oklch(0.965 0.016 219.5); --primary-border: oklch(0.86 0.04 219.5);
+  --muted: oklch(0.965 0.012 219.5); --muted-fg: oklch(0.45 0.025 219.5); --border: oklch(0.9 0.012 219.5);
+  --warning: oklch(0.62 0.16 70); --warning-soft: oklch(0.97 0.035 80); --warning-border: oklch(0.88 0.07 80);
+  --success: oklch(0.55 0.14 155); --success-soft: oklch(0.96 0.035 155); --success-border: oklch(0.85 0.07 155);
+  --danger: oklch(0.55 0.2 25); --danger-soft: oklch(0.96 0.03 25); --danger-border: oklch(0.86 0.07 25);
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html { background: #8a8a96 }
+body { font-family: Corbel, "Segoe UI", Arial, sans-serif; color: var(--fg); font-size: 9.4pt; line-height: 1.42;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.page { width: 210mm; height: 297mm; margin: 8mm auto; padding: 0 12mm 5mm; background: #fff; overflow: hidden;
+  display: flex; flex-direction: column; gap: 3.2mm; position: relative; page-break-after: always; break-after: page }
+.page:last-child { page-break-after: auto; break-after: auto }
+@media print { html { background: #fff } .page { margin: 0 } }
+
+/* cabeçalho / rodapé */
+.top { margin: 0 -12mm 2mm; padding: 4.5mm 12mm; background: var(--primary); display: flex; align-items: center; justify-content: space-between }
+.brand { display: flex; align-items: center; gap: 2.2mm; font-weight: 700; font-size: 11pt; letter-spacing: -.01em; color: #fff }
+.brand img { height: 9.5mm; width: auto; display: block }
+.brand b { font-weight: 700; padding-left: 3mm; border-left: 1px solid rgba(255,255,255,.3); font-family: Poppins, 'Segoe UI', sans-serif; font-size: 13pt }
+h1 { font-family: Poppins, 'Segoe UI', sans-serif; font-weight: 700 }
+.brand small { font-weight: 400; color: rgba(255,255,255,.62); font-size: 8.5pt; margin-left: 1mm }
+.role { font-size: 7.6pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: transparent;
+  border: 1px solid rgba(255,255,255,.5); border-radius: 99px; padding: .9mm 3mm }
+h1 { font-size: 23pt; line-height: 1.1; letter-spacing: -.02em; margin-top: 3mm; margin-bottom: 1.6mm; color: var(--primary-dark); font-weight: 600 }
+.lead { color: var(--muted-fg); font-size: 9.6pt; max-width: 165mm; line-height: 1.5 }
+.foot { margin-top: auto; display: flex; justify-content: space-between; font-size: 7.6pt; color: var(--muted-fg); border-top: 2px solid var(--primary); padding-top: 1.8mm; font-weight: 600; color: var(--primary-dark) }
+
+/* passos */
+.step { display: grid; grid-template-columns: 1fr 58mm; gap: 6mm; align-items: center; padding: 3.4mm 5mm; background: var(--muted); border-radius: 3.4mm }
+.step.rev { grid-template-columns: 58mm 1fr }
+.step .pic { zoom: .83 }
+.step .tip:not(.warn):not(.ok) { background: #fff }
+.step .txt h2 { font-family: Poppins, 'Segoe UI', sans-serif; font-size: 13.5pt; font-weight: 600; color: var(--primary-dark); display: flex; align-items: center; gap: 3mm; margin-bottom: 2.2mm; letter-spacing: -.01em }
+.num { flex: none; width: 8mm; height: 8mm; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-family: Poppins, 'Segoe UI', sans-serif; font-size: 11pt; font-weight: 600 }
+.txt p { margin-bottom: .8mm }
+.txt ul { margin: .6mm 0 1.2mm 4.2mm }
+.txt li { margin-bottom: 1mm }
+.txt b { font-weight: 700; color: var(--primary-dark) }
+code, .url { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.3pt; background: var(--muted); border-radius: 1mm; padding: 0 1mm }
+.tip { border: 1px solid var(--primary-border); background: var(--primary-soft); border-radius: 2.4mm; padding: 2.6mm 3.4mm; font-size: 9.2pt; margin-top: 2.4mm }
+.tip.warn { border-color: var(--warning-border); background: var(--warning-soft) }
+.tip.ok { border-color: var(--success-border); background: var(--success-soft) }
+.cap { font-size: 7pt; color: var(--muted-fg); text-align: center; margin-top: 1mm }
+.pic { display: flex; flex-direction: column; align-items: stretch }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm }
+.panel { border: 0; border-radius: 3.4mm; padding: 4mm 5mm; background: var(--muted) }
+.panel h3 { font-family: Poppins, 'Segoe UI', sans-serif; font-size: 12.5pt; font-weight: 600; color: var(--primary-dark); margin-bottom: 2mm; display: flex; align-items: center; gap: 1.8mm }
+.panel.soft { background: var(--primary-dark); color: #fff } .panel.soft h3 { color: #fff }
+
+/* janela de navegador */
+.win { border: 1px solid #d6d3d4; border-radius: 2.2mm; overflow: hidden; box-shadow: 0 1.2mm 3mm rgba(30,30,60,.12); background: var(--bg) }
+.win .bar { height: 5mm; background: #ecebeb; display: flex; align-items: center; gap: 1mm; padding: 0 2mm; border-bottom: 1px solid #dedcdc }
+.win .bar s { width: 1.5mm; height: 1.5mm; border-radius: 50%; background: #c2c2cf; text-decoration: none }
+.win .bar em { font-style: normal; font-size: 6.2pt; color: #6b6b7a; background: #fff; border-radius: 99px; padding: .2mm 2.4mm; margin-left: 2mm; flex: 1; text-align: center }
+.win img { display: block; width: 100% }
+.crop { height: 40mm; background-color: #e7e5e6; background-repeat: no-repeat; background-position: center; background-size: 175% auto }
+.scr { padding: 2.4mm; display: flex; flex-direction: column; gap: 1.8mm; font-size: 6.9pt; line-height: 1.3 }
+
+/* telefone */
+.phone { width: 100%; margin: 0 auto; border: 1.7mm solid var(--primary-dark); border-radius: 5.5mm; overflow: hidden; background: var(--bg); box-shadow: 0 1.2mm 3mm rgba(30,30,60,.18) }
+.phone .crop { height: 26mm; background-size: 110% auto }
+.phone .scr { min-height: 62mm }
+
+/* componentes das telas ilustradas */
+.m-h { font-size: 8.4pt; font-weight: 700; letter-spacing: -.01em }
+.m-sub { color: var(--muted-fg); font-size: 6.4pt }
+.m-card { background: #fff; border: 1px solid var(--border); border-radius: 1.6mm; padding: 1.6mm 2mm }
+.m-hero { background: var(--primary-soft); border: 1px solid var(--primary-border); border-radius: 1.8mm; padding: 2.2mm 2.6mm; display: flex; align-items: center; justify-content: space-between; gap: 2mm }
+.m-btn { background: var(--primary); color: #fff; border-radius: 1.2mm; padding: 1.1mm 2.6mm; font-weight: 600; white-space: nowrap; font-size: 6.8pt; display: inline-block }
+.m-btn.out { background: #fff; color: var(--fg); border: 1px solid #c8c8d6 }
+.m-btn.ok { background: var(--success) } .m-btn.bad { background: var(--danger) } .m-btn.warn { background: var(--warning) }
+.m-list { background: #fff; border: 1px solid var(--border); border-radius: 1.6mm; overflow: hidden }
+.m-row { display: flex; align-items: center; gap: 1.8mm; padding: 1.5mm 2.2mm; border-bottom: 1px solid var(--border) }
+.m-row:last-child { border-bottom: 0 }
+.m-row .g { flex: 1; min-width: 0 } .m-row .g b { display: block; font-size: 7pt; font-weight: 600 } .m-row .g span { display: block; color: var(--muted-fg); font-size: 6pt }
+.m-ico { width: 4.6mm; height: 4.6mm; border-radius: 1.2mm; background: var(--muted); display: grid; place-items: center; color: var(--muted-fg); font-size: 7pt; font-weight: 700; flex: none }
+.m-badge { font-size: 5.8pt; font-weight: 600; border: 1px solid var(--border); border-radius: 99px; padding: .3mm 1.8mm; white-space: nowrap; background: #fff }
+.m-badge.w { background: var(--warning-soft); border-color: var(--warning-border); color: oklch(0.45 0.12 70) }
+.m-badge.s { background: var(--success-soft); border-color: var(--success-border); color: oklch(0.4 0.11 155) }
+.m-badge.p { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary) }
+.m-badge.d { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger) }
+.m-alert { display: flex; gap: 1.6mm; align-items: center; background: var(--warning-soft); border: 1px solid var(--warning-border); border-radius: 1.6mm; padding: 1.5mm 2.2mm }
+.m-tabs { display: flex; gap: 3mm; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--muted-fg) }
+.m-tabs span { padding: 0 0 1.2mm } .m-tabs .on { color: var(--primary); box-shadow: inset 0 -.5mm 0 var(--primary) }
+.m-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6mm }
+.m-kpi { background: #fff; border: 1px solid var(--border); border-radius: 1.6mm; padding: 1.4mm 2mm } .m-kpi small { color: var(--muted-fg); display: block; font-size: 5.8pt } .m-kpi b { font-size: 11pt; line-height: 1.1 }
+.m-kpi.w { background: var(--warning-soft); border-color: var(--warning-border) }
+.m-stepper { display: flex; align-items: center; gap: 1.2mm; font-size: 6.2pt; font-weight: 600; color: var(--muted-fg) }
+.m-stepper .d { width: 3.6mm; height: 3.6mm; border-radius: 50%; background: var(--muted); display: grid; place-items: center; font-size: 6pt }
+.m-stepper .on .d { background: var(--primary); color: #fff } .m-stepper .on { color: var(--fg) } .m-stepper .done .d { background: var(--success); color: #fff }
+.m-stepper hr { flex: 1; border: 0; border-top: 1px solid var(--border) }
+.m-field { background: #fff; border: 1px solid #c8c8d6; border-radius: 1.2mm; padding: 1.2mm 2mm; color: var(--muted-fg); min-height: 5mm }
+.m-field.tall { min-height: 10mm }
+.m-lab { font-weight: 600; font-size: 6.6pt; margin-bottom: .6mm }
+.m-bar { height: 1.6mm; background: var(--muted); border-radius: 99px; overflow: hidden; flex: 1 } .m-bar i { display: block; height: 100%; background: var(--primary) }
+.m-msg { background: #fff; border: 1px solid var(--border); border-radius: 1.6mm; padding: 1.4mm 2mm } .m-msg.mine { background: var(--primary-soft); border-color: var(--primary-border); margin-left: 6mm }
+.m-msg.note { background: var(--warning-soft); border-color: var(--warning-border) }
+.m-msg small { color: var(--muted-fg); font-size: 5.8pt; display: block }
+.m-tabbar { display: flex; justify-content: space-around; border-top: 1px solid var(--border); background: #fff; padding: 1.6mm 0; font-size: 5.8pt; font-weight: 600; color: var(--muted-fg); margin: 0 -2.4mm -2.4mm }
+.m-tabbar .on { color: var(--primary) }
+.m-push { background: #fff; border: 1px solid var(--border); border-radius: 2mm; padding: 1.6mm 2mm; box-shadow: 0 .8mm 2mm rgba(30,30,60,.12); font-size: 6.2pt }
+.m-push b { display: block; font-size: 6.6pt }
+
+/* tabela de estados */
+table.st { width: 100%; border-collapse: collapse; font-size: 8.4pt }
+table.st td { padding: 1.5mm 1.6mm; border-bottom: 1px solid var(--border); vertical-align: top }
+table.st td:first-child { white-space: nowrap; width: 33mm }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm }
+.mini { border: 0; border-radius: 3.4mm; padding: 3.6mm 4mm; font-size: 9pt; background: var(--muted) }
+.mini b:first-child { display: block; font-family: Poppins, 'Segoe UI', sans-serif; font-size: 11pt; font-weight: 600; color: var(--primary-dark); margin-bottom: 1.2mm }
+.pills { display: flex; flex-wrap: wrap; gap: 1.2mm; margin: .6mm 0 1mm }
+.pills span { font-size: 7.6pt; font-weight: 600; border-radius: 99px; padding: .2mm 2.4mm; background: var(--primary-soft); border: 1px solid var(--primary-border); color: var(--primary) }
+</style>
+</head>
+<body>
+
+<!-- ================= PÁGINA 1 — CLIENTE 1/2 ================= -->
+<section class="page">
+  <div class="top"><div class="brand"><img src="img/fem-logo-branco.svg" alt="Fundação Educacional Menonita"><b>Colabora</b><small>Guia rápido de chamados · FEM</small></div><span class="role">Cliente · 1 de 2</span></div>
+  <div>
+    <h1>Como abrir um chamado</h1>
+    <p class="lead">Chamado é um pedido de ajuda a um setor da FEM — Tecnologia, Manutenção, Marketing, Recursos Humanos. Você não precisa conhecer nenhum sistema: o Colabora faz as perguntas certas, uma de cada vez, e você acompanha tudo pelo portal ou pelo app do celular.</p>
+  </div>
+
+  <div class="step">
+    <div class="txt">
+      <h2><span class="num">1</span>Entre com a sua conta Microsoft</h2>
+      <ul>
+        <li>No computador ou no celular, abra <span class="url">colaborador.fem.edu.br</span> pelo navegador.</li>
+        <li>Quer o app no celular? Instale por <span class="url">colaborador.fem.edu.br/instalar/colabora.app</span>.</li>
+        <li>Clique em <b>Entrar com Microsoft</b> e use o seu e-mail institucional — o mesmo do Teams e do Outlook. O Colabora não tem senha própria.</li>
+      </ul>
+    </div>
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br</em></div><div class="crop" style="background-image:url(img/login-desktop.png)" role="img" aria-label="Tela de entrada"></div></div>
+      <div class="cap">Tela de entrada real do portal</div>
+    </div>
+  </div>
+
+  <div class="step rev">
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora</em></div>
+        <div class="scr">
+          <div class="m-alert"><span style="font-size:7pt">●</span><span><b>Um chamado espera a sua resposta:</b> Troca do projetor da sala 12</span></div>
+          <div class="m-hero"><div><div class="m-h">Precisa de ajuda de um setor?</div><div class="m-sub">Abra um chamado: guiamos você pergunta por pergunta.</div></div><span class="m-btn">+ Abrir chamado</span></div>
+          <div class="m-h" style="margin-top:.6mm">Meus chamados</div>
+          <div class="m-list">
+            <div class="m-row"><div class="g"><b>Troca do projetor da sala 12</b><span>Tecnologia · ontem, 15:42</span></div><span class="m-badge w">Aguardando você</span></div>
+            <div class="m-row"><div class="g"><b>Vazamento na copa do 2º andar</b><span>Manutenção · 16/11, 09:10</span></div><span class="m-badge p">Em andamento</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+    <div class="txt">
+      <h2><span class="num">2</span>Abra o Colabora</h2>
+      <ul>
+        <li>No menu do portal, escolha <b>Colabora</b>. A tela de <b>Início</b> mostra o botão <b>Abrir chamado</b> em destaque e o resumo dos seus chamados.</li>
+        <li>Clique em <b>Abrir chamado</b> para começar.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="txt">
+      <h2><span class="num">3</span>Escolha o setor</h2>
+      <ul>
+        <li>Você só vê os setores <b>liberados para o seu perfil</b>. Se faltar algum que você precisa, peça ao administrador do Colabora.</li>
+      </ul>
+      <div class="tip warn"><b>Dica:</b> um chamado por assunto. Pedidos misturados atrasam o atendimento.</div>
+    </div>
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora/novo</em></div>
+        <div class="scr">
+          <div class="m-stepper"><span class="on"><span class="d">1</span></span>Setor<hr><span class="d">2</span>Detalhes<hr><span class="d">3</span>Pedido<hr><span class="d">4</span>Revisão</div>
+          <div class="m-h">Para quem é o seu pedido?</div>
+          <div class="m-list">
+            <div class="m-row"><span class="m-ico">T</span><div class="g"><b>Tecnologia</b><span>Computadores, sistemas, acessos e projetores.</span></div>›</div>
+            <div class="m-row"><span class="m-ico">M</span><div class="g"><b>Manutenção</b><span>Reparos, elétrica, hidráulica e mobiliário.</span></div>›</div>
+            <div class="m-row"><span class="m-ico">K</span><div class="g"><b>Marketing</b><span>Artes, divulgação e cobertura de eventos.</span></div>›</div>
+            <div class="m-row"><span class="m-ico">R</span><div class="g"><b>Recursos Humanos</b><span>Benefícios, afastamentos e cadastro.</span></div>›</div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+  </div>
+
+  <div class="panel soft">
+    <h3>Antes de começar, deixe à mão</h3>
+    <div class="two" style="gap:6mm">
+      <div>• O que aconteceu ou o que você precisa, em uma frase.<br>• Local (sala, bloco) e, se for equipamento, o número ou nome dele.</div>
+      <div>• Prazo desejado, se houver (ex.: data de um evento).<br>• Fotos, prints ou documentos que ajudem a entender o pedido.</div>
+    </div>
+  </div>
+  <div class="foot"><span>Colabora · Fundação Educacional Menonita</span><span>Página 1 de 4</span></div>
+</section>
+
+<!-- ================= PÁGINA 2 — CLIENTE 2/2 ================= -->
+<section class="page">
+  <div class="top"><div class="brand"><img src="img/fem-logo-branco.svg" alt="Fundação Educacional Menonita"><b>Colabora</b><small>Guia rápido de chamados · FEM</small></div><span class="role">Cliente · 2 de 2</span></div>
+  <div>
+    <h1>Preencha, envie e acompanhe</h1>
+    <p class="lead">Depois de escolher o setor, o assistente conduz você pelas etapas. Terminou? O chamado entra na fila do gestor e você acompanha cada passo em <b>Meus chamados</b>.</p>
+  </div>
+
+  <div class="step">
+    <div class="txt">
+      <h2><span class="num">4</span>Responda às perguntas</h2>
+      <ul>
+        <li>O assistente tem quatro etapas: <b>Setor → Detalhes → Pedido → Revisão</b>. Cada tela traz poucas perguntas.</li>
+        <li><b>Anexos:</b> até 5 arquivos, com 8 MB no total. Imagens (png, jpg, gif, webp) abrem direto; outros arquivos são baixados.</li>
+      </ul>
+    </div>
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora/novo</em></div>
+        <div class="scr">
+          <div class="m-stepper"><span class="done"><span class="d">✓</span></span>Setor<hr><span class="on"><span class="d">2</span></span>Detalhes<hr><span class="d">3</span>Pedido<hr><span class="d">4</span>Revisão</div>
+          <div><div class="m-lab">Título do pedido *</div><div class="m-field">Projetor da sala 12 não liga</div></div>
+          <div><div class="m-lab">Descreva o que está acontecendo *</div><div class="m-field tall">Desde segunda o projetor não acende…</div><div class="m-sub">Diga onde está e desde quando acontece.</div></div>
+          <div style="display:flex;justify-content:space-between"><span class="m-btn out">Voltar</span><span class="m-btn">Continuar</span></div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+  </div>
+
+  <div class="step rev">
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora/novo</em></div>
+        <div class="scr">
+          <div class="m-stepper"><span class="done"><span class="d">✓</span></span>Setor<hr><span class="done"><span class="d">✓</span></span>Detalhes<hr><span class="done"><span class="d">✓</span></span>Pedido<hr><span class="on"><span class="d">4</span></span>Revisão</div>
+          <div class="m-h">Confira o seu pedido</div>
+          <div class="m-card"><div class="m-sub">Setor</div><b>Tecnologia › Suporte</b><div class="m-sub" style="margin-top:1mm">Título</div><b>Projetor da sala 12 não liga</b><div class="m-sub" style="margin-top:1mm">Anexos</div><b>foto-projetor.jpg</b></div>
+          <div style="display:flex;justify-content:space-between"><span class="m-btn out">Voltar</span><span class="m-btn">Enviar chamado</span></div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+    <div class="txt">
+      <h2><span class="num">5</span>Revise e envie</h2>
+      <ul>
+        <li>Clique em <b>Enviar chamado</b>. Ele nasce com um número e entra como <b>Novo</b>, na fila do gestor do setor.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step" style="grid-template-columns:1fr">
+    <div class="txt">
+      <h2><span class="num">6</span>Acompanhe em “Meus chamados”</h2>
+      <div class="two" style="gap:5mm">
+        <table class="st">
+          <tr><td><span class="m-badge">Novo</span></td><td>Na fila do gestor do setor.</td></tr>
+          <tr><td><span class="m-badge w">Em análise</span></td><td>O gestor está avaliando o pedido.</td></tr>
+          <tr><td><span class="m-badge s">Autorizado</span></td><td>Aprovado; falta definir quem atende.</td></tr>
+          <tr><td><span class="m-badge p">Em andamento</span></td><td>Já tem responsável e está em atendimento.</td></tr>
+          <tr><td><span class="m-badge s">Finalizado</span></td><td>Encerrado.</td></tr>
+        </table>
+        <div>
+          <p style="font-weight:700;margin-bottom:1mm">Quando é a sua vez (aparece “Aguardando você”):</p>
+          <p style="font-size:8.6pt;margin-bottom:1mm"><span class="m-badge w">Aguardando solicitante</span> a equipe fez uma pergunta: <b>responda na conversa</b>. Sem resposta em 7 dias, o chamado é finalizado.</p>
+          <p style="font-size:8.6pt;margin-bottom:1mm"><span class="m-badge s">Concluído</span> confira a entrega: <b>Aprovar</b>, <b>Pedir ajustes</b>, <b>Problema não resolvido</b> ou <b>Rejeitar entrega</b>. Sem retorno em 48 h, finaliza sozinho.</p>
+        </div>
+      </div>
+      <div class="tip warn"><b>Finalizado não reabre.</b> Se o problema voltar ou surgir algo novo, abra um chamado novo.</div>
+    </div>
+  </div>
+
+  <div class="panel" style="display:grid;grid-template-columns:30mm 1fr;gap:5mm;align-items:center">
+    <div>
+      <div class="phone"><div class="crop" style="background-image:url(img/login-app.png)" role="img" aria-label="App Colabora"></div></div>
+    </div>
+    <div class="txt" style="font-size:9pt">
+      <h3 style="font-size:12pt;margin-bottom:1.2mm">No celular: o app Colabora</h3>
+      <p>O mesmo passo a passo, em tela cheia e com <b>avisos</b> quando a equipe responder ou quando precisar de você. A entrada é a mesma conta Microsoft.</p>
+      <ul>
+        <li><b>Android (Chrome):</b> abra <span class="url">colaborador.fem.edu.br/instalar/colabora.app</span> e toque em <b>Instalar</b>.</li>
+        <li><b>iPhone (Safari):</b> abra o endereço, toque em <b>Compartilhar → Adicionar à Tela de Início</b>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Colabora · Fundação Educacional Menonita</span><span>Página 2 de 4</span></div>
+</section>
+
+<!-- ================= PÁGINA 3 — AGENTE ================= -->
+<section class="page">
+  <div class="top"><div class="brand"><img src="img/fem-logo-branco.svg" alt="Fundação Educacional Menonita"><b>Colabora</b><small>Guia rápido de chamados · FEM</small></div><span class="role">Agente</span></div>
+  <div>
+    <h1>Como atender chamados</h1>
+    <p class="lead">Agente é quem executa o pedido. O Colabora reconhece você pela sua função no setor (ex.: “Tecnologia - Agente”) — não há nada para ativar. A entrada é a mesma do cliente (conta Microsoft) e você continua podendo abrir chamados como qualquer colaborador.</p>
+  </div>
+
+  <div class="step">
+    <div class="txt">
+      <h2><span class="num">1</span>Veja o “Meu atendimento”</h2>
+      <ul>
+        <li>O <b>Início</b> do Colabora muda para você: números do dia, <b>Precisam da sua resposta</b> e <b>Em andamento</b>.</li>
+      </ul>
+    </div>
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora</em></div>
+        <div class="scr">
+          <div class="m-h">Meu atendimento</div>
+          <div class="m-kpis"><div class="m-kpi"><small>Atribuídos</small><b>3</b></div><div class="m-kpi w"><small>Precisam da sua resposta</small><b>1</b></div><div class="m-kpi"><small>Em andamento</small><b>1</b></div></div>
+          <div class="m-list">
+            <div class="m-row"><div class="g"><b>Troca do projetor da sala 12</b><span>Atribuído · Tecnologia</span></div><span class="m-badge p">Atribuído</span></div>
+            <div class="m-row"><div class="g"><b>Rede lenta na biblioteca</b><span>Tecnologia</span></div><span class="m-badge p">Em andamento</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+  </div>
+
+  <div class="step rev">
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora/chamado/…</em></div>
+        <div class="scr">
+          <div style="display:flex;justify-content:space-between;align-items:center"><div class="m-h">Troca do projetor da sala 12</div><span class="m-badge p">Atribuído</span></div>
+          <div class="m-card" style="border-color:var(--primary-border);background:var(--primary-soft)"><b>Este chamado é seu.</b> Quando começar a trabalhar, toque em Iniciar atendimento.<div style="margin-top:1.2mm"><span class="m-btn">Iniciar atendimento</span></div></div>
+          <div class="m-msg"><small>Maria · solicitante</small>O projetor não liga desde segunda.</div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+    <div class="txt">
+      <h2><span class="num">2</span>Inicie o atendimento</h2>
+      <ul>
+        <li>O chamado chega como <b>Atribuído</b>. Ao começar, toque em <b>Iniciar atendimento</b>: ele passa a <b>Em andamento</b>.</li>
+        <li>Você trabalha em <b>um chamado por vez</b>: ao iniciar outro, o anterior é pausado sozinho (motivo “urgência”).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="txt">
+      <h2><span class="num">3</span>Converse com o solicitante</h2>
+      <ul>
+        <li><b>Responder:</b> a mensagem vai para o solicitante (portal, e-mail e aviso no app).</li>
+        <li><b>Nota interna:</b> só a equipe vê. O solicitante nunca recebe notas internas.</li>
+        <li>Precisa de uma informação para continuar? No diálogo da resposta, escolha <b>Aguardar solicitante</b>. Ele é lembrado todo dia; quando responde, o chamado volta sozinho para a etapa anterior.</li>
+      </ul>
+    </div>
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora/chamado/…</em></div>
+        <div class="scr">
+          <div class="m-msg"><small>Você · para o solicitante</small>Pode me dizer o modelo do projetor?</div>
+          <div class="m-msg note"><small>Nota interna · só a equipe vê</small>Verificar a lâmpada no estoque.</div>
+          <div class="m-field tall">Escreva a sua resposta…</div>
+          <div style="display:flex;gap:1.4mm"><span class="m-btn">Responder</span><span class="m-btn out">Nota interna</span><span class="m-btn out">Aguardar solicitante</span></div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+  </div>
+
+  <div class="step rev">
+    <div class="pic">
+      <div class="phone"><div class="scr" style="min-height:44mm">
+        <div class="m-push"><b>Chamado atribuído a você</b>Troca do projetor da sala 12</div>
+        <div class="m-h" style="margin-top:1mm">Atribuídos</div>
+        <div class="m-list"><div class="m-row"><div class="g"><b>Troca do projetor…</b><span>Tecnologia</span></div><span class="m-badge p">Atribuído</span></div><div class="m-row"><div class="g"><b>Rede lenta…</b><span>Tecnologia</span></div><span class="m-badge p">Em andamento</span></div></div>
+        <div style="flex:1"></div>
+        <div class="m-tabbar"><span>Meus</span><span>Novo</span><span class="on">Atribuídos</span></div>
+      </div></div>
+      <div class="cap">App · ilustrativo</div>
+    </div>
+    <div class="txt">
+      <h2><span class="num">4</span>Conclua e use o app</h2>
+      <ul>
+        <li>Terminou? Toque em <b>Concluir</b> e, se quiser, conte ao solicitante o que foi feito.</li>
+        <li>O solicitante confere: <b>aprova</b> (finaliza), pede <b>ajustes</b> ou diz que <b>não foi resolvido</b> (volta a Em andamento), ou <b>rejeita</b> (o gestor analisa de novo). Sem retorno em 48 h, finaliza sozinho.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Colabora · Fundação Educacional Menonita</span><span>Página 3 de 4</span></div>
+</section>
+
+<!-- ================= PÁGINA 4 — ADMINISTRADOR ================= -->
+<section class="page">
+  <div class="top"><div class="brand"><img src="img/fem-logo-branco.svg" alt="Fundação Educacional Menonita"><b>Colabora</b><small>Guia rápido de chamados · FEM</small></div><span class="role">Administrador</span></div>
+  <div>
+    <h1>Como administrar o Colabora</h1>
+    <p class="lead">Há dois níveis. O <b>gestor do setor</b> (função “Setor - Administrador”) decide e distribui os chamados. O <b>administrador do Colabora</b> configura setores, grupos de pessoas e o app. Entrada: a mesma conta Microsoft; o seu papel é reconhecido sozinho.</p>
+  </div>
+
+  <div class="step">
+    <div class="txt">
+      <h2><span class="num">1</span>Gestor: decida na Fila</h2>
+      <ul>
+        <li><b>Fila</b> mostra os chamados dos setores que você gerencia, com abas por estado e filtros por setor e ordem (idade ou prioridade).</li>
+        <li>Chamado <b>Novo</b>: <b>Iniciar análise</b> → <b>Autorizar</b> ou <b>Não autorizar</b>. Ao não autorizar, escreva o motivo: o solicitante o recebe por e-mail e pode reenviar (vai para <b>Reavaliação</b>).</li>
+      </ul>
+    </div>
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora/fila</em></div>
+        <div class="scr">
+          <div class="m-tabs"><span class="on">Em aberto</span><span>Novo</span><span>Em análise</span><span>Autorizado</span></div>
+          <div class="m-list">
+            <div class="m-row"><div class="g"><b>Compra de 10 licenças do Canva</b><span>Marketing · há 3 dias</span></div><span class="m-btn ok">Autorizar</span><span class="m-btn out">Não autorizar</span></div>
+            <div class="m-row"><div class="g"><b>Troca do projetor da sala 12</b><span>Tecnologia · há 1 dia</span></div><span class="m-btn">Atribuir ▾</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+  </div>
+
+  <div class="step rev">
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/colabora/equipe</em></div>
+        <div class="scr">
+          <div class="m-h">Carga por agente</div>
+          <div class="m-card" style="display:flex;align-items:center;gap:2mm"><span class="m-ico">A</span><b style="width:14mm">Ana</b><div class="m-bar"><i style="width:70%"></i></div><span>7</span></div>
+          <div class="m-card" style="display:flex;align-items:center;gap:2mm"><span class="m-ico">B</span><b style="width:14mm">Bruno</b><div class="m-bar"><i style="width:35%"></i></div><span>3</span></div>
+          <div class="m-card" style="display:flex;align-items:center;gap:2mm"><span class="m-ico">C</span><b style="width:14mm">Carla</b><div class="m-bar"><i style="width:15%"></i></div><span>1</span></div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+    <div class="txt">
+      <h2><span class="num">2</span>Gestor: atribua e acompanhe</h2>
+      <ul>
+        <li>Num chamado <b>Autorizado</b>, escolha um <b>agente do setor</b>: ele passa a <b>Atribuído</b>. Também dá para realocar ou devolver à fila.</li>
+        <li><b>Equipe</b> mostra cada agente e a carga (abertos e aguardando) — use para distribuir melhor.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="step" style="grid-template-columns:1fr 70mm">
+    <div class="txt">
+      <h2><span class="num">3</span>Administrador: <span class="url" style="font-size:9.4pt">/admin/colabora</span></h2>
+      <p style="margin-bottom:1.4mm">No portal, abra o menu <b>Admin → Colabora</b> (exige a permissão <code>colabora.settings.manage</code>):</p>
+      <div class="pills"><span>Visão geral</span><span>Setores</span><span>Grupos de pessoas</span><span>App</span><span>Textos</span></div>
+      <ul>
+        <li><b>Visão geral:</b> saúde da conexão com o Zammad (o motor do sistema) e <b>Próximos passos</b>. <b>Recarregar do Zammad</b> atualiza os campos na hora.</li>
+        <li><b>Setores:</b> nome, ordem, textos de ajuda, etapas das perguntas, liga/desliga, <b>Testar</b> e <b>quem vê</b> cada setor.</li>
+        <li><b>Grupos de pessoas:</b> reúna pessoas (busque por nome ou e-mail, ou cole uma lista) e libere setores para o grupo.</li>
+      </ul>
+    </div>
+    <div class="pic">
+      <div class="win"><div class="bar"><s></s><s></s><s></s><em>colaborador.fem.edu.br/admin/colabora</em></div>
+        <div class="scr">
+          <div class="m-tabs"><span class="on">Visão geral</span><span>Setores</span><span>Grupos</span><span>App</span></div>
+          <div class="m-card"><b style="color:var(--success)">● Conexão com o Zammad: ok</b><div class="m-sub">Última leitura dos campos: há 2 min</div></div>
+          <div class="m-kpis"><div class="m-kpi"><small>Setores ativos</small><b>4</b></div><div class="m-kpi"><small>Grupos</small><b>3</b></div><div class="m-kpi"><small>Agentes</small><b>9</b></div></div>
+          <div class="m-card" style="background:var(--warning-soft);border-color:var(--warning-border)"><b>Próximos passos (1)</b><div class="m-sub">Setor “RH” sem ninguém na audiência.</div></div>
+        </div>
+      </div>
+      <div class="cap">Tela ilustrativa · dados fictícios</div>
+    </div>
+  </div>
+
+  <div class="cols3">
+    <div class="mini"><b>“Ver como…”</b>No Início, escolha uma pessoa: todas as telas passam a ser as dela, <b>só leitura</b>, por 2 horas. Ótimo para entender o que alguém está vendo.</div>
+    <div class="mini"><b>Perguntas do formulário</b>Vêm do Zammad (campos de ticket e regras). Mudou lá? Aparece no portal em até 5 minutos, ou na hora com <b>Recarregar do Zammad</b>.</div>
+    <div class="mini"><b>App e avisos</b>Ligue o app em <b>Apps instaláveis</b>. Para os avisos funcionarem, a TI configura as chaves de push e o webhook do Zammad — passo a passo no README do plugin.</div>
+  </div>
+  <div class="tip warn"><b>Papéis vêm do Zammad:</b> quem é agente, gestor ou admin é definido nas funções do Zammad (“Setor - Agente”, “Setor - Administrador”, “admin”). Para mudar o papel de alguém, ajuste a função dela lá. Renomear estados no Zammad quebra o fluxo.</div>
+  <div class="foot"><span>Colabora · Fundação Educacional Menonita</span><span>Página 4 de 4</span></div>
+</section>
+
+</body>
+</html>
