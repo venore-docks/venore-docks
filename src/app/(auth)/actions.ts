@@ -134,9 +134,12 @@ export async function signUpWithPasswordAction(formData: FormData) {
   redirect("/post-login");
 }
 
-export async function signOutAction() {
+// `callbackUrl` (opcional, do form): para onde o login seguinte volta. Usado por app instalado (ex.: o app do
+// Colabora), que sai da conta e precisa voltar pro próprio app, não pra home do portal.
+export async function signOutAction(formData?: FormData) {
+  const callbackUrl = toSafeCallbackUrl(formData?.get("callbackUrl"));
   await signOut({ redirect: false });
-  redirect("/login");
+  redirect(callbackUrl ? loginPath({}, callbackUrl) : "/login");
 }
 
 export type SetupActionState = { error: string | null };

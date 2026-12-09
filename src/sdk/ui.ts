@@ -31,6 +31,8 @@ export * from "@/components/media-picker-field.actions";
 // "Enviar agora" do MediaPickerField, pra plugin que envia vários arquivos (galeria de fotos).
 export { uploadFileToMediaLibrary } from "@/components/media-library-upload";
 export * from "@/components/pwa/push-toggle";
+// "Sair da conta" para app instalado de plugin, que não tem o menu do usuário do tema.
+export * from "@/components/auth/sign-out-button";
 
 // --- hooks / utils ---
 export * from "@/hooks/use-action-toast";
