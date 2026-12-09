@@ -48,6 +48,19 @@ export type InstallableAppOverride = {
   name?: string;
   shortName?: string;
   iconMediaId?: string;
+  apk?: InstallableAppApk;
+};
+
+// APK Android do app (casca nativa, repositório venore-app-android), enviado em /admin/settings/apps. Pacote e
+// versão saem do próprio arquivo (apk-manifest.ts); o arquivo fica no storage de mídia em `storageKey`.
+export type InstallableAppApk = {
+  storageKey: string;
+  packageName: string;
+  versionCode: number;
+  versionName: string;
+  size: number;
+  sha256: string;
+  uploadedAt: string;
 };
 
 // App cadastrado à mão pelo admin: só um caminho do site.
@@ -64,4 +77,5 @@ export type ResolvedInstallableApp = InstallableAppCandidate & {
   name: string;
   shortName: string;
   iconMediaId: string | null;
+  apk: InstallableAppApk | null;
 };

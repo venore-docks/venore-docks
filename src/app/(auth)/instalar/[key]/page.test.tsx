@@ -5,12 +5,27 @@ import { renderToString } from "react-dom/server";
 // Publica o manifest do app da URL; app desligado ou inexistente vira 404.
 const apps = vi.hoisted(() => ({ current: null as Record<string, unknown> | null }));
 // Caminho real que o proxy grava quando a página é servida em `<escopo>?instalar=<key>`; null = acesso direto.
-const request = vi.hoisted(() => ({ installPath: null as string | null }));
+const request = vi.hoisted(() => ({ installPath: null as string | null, userAgent: "" }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers(request.installPath ? { "x-venore-install-path": request.installPath } : {}),
+  headers: async () =>
+    new Headers({
+      ...(request.installPath ? { "x-venore-install-path": request.installPath } : {}),
+      ...(request.userAgent ? { "user-agent": request.userAgent } : {}),
+    }),
 }));
+
+const ANDROID_UA = "Mozilla/5.0 (Linux; Android 14; SM-X200) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36";
+const APK = {
+  storageKey: "installable-apps/novels.app/3.apk",
+  packageName: "br.edu.fem.novels",
+  versionCode: 3,
+  versionName: "1.2.0",
+  size: 2 * 1024 * 1024,
+  sha256: "a".repeat(64),
+  uploadedAt: "2026-12-01T10:00:00.000Z",
+};
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
@@ -49,7 +64,32 @@ describe("/instalar/[key]", () => {
   beforeEach(() => {
     apps.current = null;
     request.installPath = "/novels";
+    request.userAgent = "";
     vi.mocked(readInstallableApp).mockClear();
+  });
+
+  it("Android com APK publicado: o botão principal baixa o APK e o navegador vira alternativa", async () => {
+    apps.current = app({ apk: APK });
+    request.userAgent = ANDROID_UA;
+    const html = renderToString(await InstallAppPage(params("novels.app")));
+    expect(html).toContain('href="/api/apps/novels.app/apk"');
+    expect(html).toContain("Baixar o app · <!-- -->v1.2.0");
+    expect(html).toContain("2,0 MB");
+    expect(html).toContain("Instalar pelo navegador");
+  });
+
+  it("fora do Android, com APK: instala pelo navegador e oferece o APK num link", async () => {
+    apps.current = app({ apk: APK });
+    const html = renderToString(await InstallAppPage(params("novels.app")));
+    expect(html).not.toContain("Baixar o app · ");
+    expect(html).toContain("Baixar o app para Android");
+  });
+
+  it("sem APK, o Android segue só com a instalação pelo navegador", async () => {
+    apps.current = app({ apk: null });
+    request.userAgent = ANDROID_UA;
+    const html = renderToString(await InstallAppPage(params("novels.app")));
+    expect(html).not.toContain("/apk");
   });
 
   it("acesso direto (fora do escopo do app): vai para <escopo>?instalar=<key>", async () => {

@@ -11,6 +11,7 @@ import {
   saveInstallableAppAction,
   type InstallableAppActionState,
 } from "../actions";
+import { AppApkField, type InstallableAppApkRow } from "./app-apk-field";
 
 export type InstallableAppRow = {
   key: string;
@@ -23,6 +24,7 @@ export type InstallableAppRow = {
   name: string;
   shortName: string;
   icon: PickableMedia | null;
+  apk: InstallableAppApkRow | null;
 };
 
 const initialState: InstallableAppActionState = { error: null };
@@ -92,6 +94,8 @@ export function InstallableAppForm({ app }: { app: InstallableAppRow }) {
           </Button>
         </div>
       </form>
+
+      <AppApkField appKey={app.key} apk={app.apk} />
 
       {app.source === "custom" && (
         <form action={removeAction}>

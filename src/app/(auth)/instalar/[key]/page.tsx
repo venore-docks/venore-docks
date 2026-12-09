@@ -9,6 +9,7 @@ import {
   manifestUrlFor,
   pathBelongsTo,
 } from "@/platform/installable-apps/apps-policy";
+import { apkDownloadPath, formatApkSize } from "@/platform/installable-apps/apk-policy";
 import { appIconUrl, resolveAppIconSource } from "@/platform/installable-apps/app-manifest";
 import { iconVersion } from "@/platform/installable-apps/icon-source";
 import { readInstallableApp } from "@/platform/installable-apps/read-apps";
@@ -45,7 +46,8 @@ export default async function InstallAppPage({ params }: PageProps) {
   if (!app) notFound();
   // Fora do escopo do manifest o Chrome no Android recusa instalar: vai para `<escopo>?instalar=<key>`, que o proxy
   // serve com esta mesma página (apps-policy, installEntryUrl). App com escopo "/" (o site) fica aqui mesmo.
-  const actualPath = (await headers()).get(INSTALL_PATH_HEADER) ?? installPagePath(app.key);
+  const requestHeaders = await headers();
+  const actualPath = requestHeaders.get(INSTALL_PATH_HEADER) ?? installPagePath(app.key);
   if (!pathBelongsTo(actualPath, manifestScopeFor(app))) redirect(installEntryUrl(app));
   const version = iconVersion(await resolveAppIconSource(app));
   return (
@@ -56,6 +58,16 @@ export default async function InstallAppPage({ params }: PageProps) {
         description={app.description}
         startUrl={app.startUrl}
         iconSrc={appIconUrl(app.key, 192, { version })}
+        android={/android/i.test(requestHeaders.get("user-agent") ?? "")}
+        apk={
+          app.apk
+            ? {
+                href: apkDownloadPath(app.key),
+                versionLabel: `v${app.apk.versionName || app.apk.versionCode}`,
+                sizeLabel: formatApkSize(app.apk.size),
+              }
+            : null
+        }
       />
     </main>
   );

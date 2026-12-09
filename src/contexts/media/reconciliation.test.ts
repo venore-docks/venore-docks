@@ -49,6 +49,17 @@ describe("reconcileOrphanUploads", () => {
     expect(remove).toHaveBeenCalledWith("orphan.png");
   });
 
+  it("never removes objects under a reserved prefix (APK dos apps instaláveis), which have no media row", async () => {
+    selectFrom.mockResolvedValueOnce([]);
+    listObjects.mockResolvedValueOnce([{ key: "installable-apps/colabora.app/3.apk", size: 10, uploadedAt: new Date("2020-01-01") }]);
+
+    const { reconcileOrphanUploads } = await import("./reconciliation");
+    const result = await reconcileOrphanUploads(new Date("2026-01-05"));
+
+    expect(result).toEqual({ removed: 0 });
+    expect(remove).not.toHaveBeenCalled();
+  });
+
   it("does not remove an orphan still inside the grace period", async () => {
     selectFrom.mockResolvedValueOnce([]);
     const uploadedAt = new Date("2026-01-01T00:00:00.000Z");

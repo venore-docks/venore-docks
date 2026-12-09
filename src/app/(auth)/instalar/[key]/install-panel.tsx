@@ -12,7 +12,18 @@ type BeforeInstallPromptEvent = Event & {
 type RelatedApp = { platform: string; url?: string; id?: string };
 type NavigatorWithApps = Navigator & { standalone?: boolean; getInstalledRelatedApps?: () => Promise<RelatedApp[]> };
 
-type Props = { appKey: string; name: string; description: string | null; startUrl: string; iconSrc: string };
+// APK Android publicado em /admin/settings/apps: no Android é a forma principal de instalar.
+export type InstallPanelApk = { href: string; versionLabel: string; sizeLabel: string };
+// `android` vem do user agent da requisição: o botão do APK já sai no HTML, sem piscar.
+type Props = {
+  appKey: string;
+  name: string;
+  description: string | null;
+  startUrl: string;
+  iconSrc: string;
+  apk?: InstallPanelApk | null;
+  android?: boolean;
+};
 type Channel = "checking" | "native" | "installed" | "ios" | "manual";
 type UpdateState = "idle" | "running" | "done";
 
@@ -50,10 +61,11 @@ async function refreshAppCaches(): Promise<void> {
   }
 }
 
-// Instalação de um app: botão nativo quando o navegador entrega `beforeinstallprompt`; app já instalado → atualizar;
-// senão, o passo a passo do navegador (iOS: Compartilhar; Android/Chrome: menu ⋮). Sem aviso flutuante: só esta
-// página convida.
-export function InstallPanel({ appKey, name, description, startUrl, iconSrc }: Props) {
+// Instalação de um app. Com APK publicado, no Android o botão principal baixa o APK e o app pelo navegador (PWA) vira a
+// alternativa. Sem APK (ou fora do Android): botão nativo quando o navegador entrega `beforeinstallprompt`; app já
+// instalado → atualizar; senão, o passo a passo do navegador (iOS: Compartilhar; Android/Chrome: menu ⋮). Sem aviso
+// flutuante: só esta página convida.
+export function InstallPanel({ appKey, name, description, startUrl, iconSrc, apk = null, android = false }: Props) {
   const [channel, setChannel] = useState<Channel>("checking");
   const [standalone, setStandalone] = useState(false);
   const [justInstalled, setJustInstalled] = useState(false);
@@ -125,16 +137,9 @@ export function InstallPanel({ appKey, name, description, startUrl, iconSrc }: P
       </p>
     ) : null;
 
-  return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- ícone PNG gerado pelo core, tamanho fixo */}
-      <img src={iconSrc} alt="" width={96} height={96} className="size-24 rounded-2xl border border-border bg-card" data-app-key={appKey} />
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{name}</h1>
-        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
-      </div>
+  const apkFirst = apk !== null && android;
 
-      {standalone ? (
+  const pwa = standalone ? (
         <p className="text-sm text-muted-foreground" role="status">
           Você já está usando o app.
         </p>
@@ -151,9 +156,9 @@ export function InstallPanel({ appKey, name, description, startUrl, iconSrc }: P
           )}
         </div>
       ) : channel === "native" ? (
-        <Button type="button" size="lg" onClick={install} className="min-h-11">
+        <Button type="button" size="lg" variant={apkFirst ? "outline" : "default"} onClick={install} className="min-h-11">
           <Download aria-hidden="true" />
-          Instalar app
+          {apkFirst ? "Instalar pelo navegador" : "Instalar app"}
         </Button>
       ) : channel === "checking" ? (
         <p className="text-sm text-muted-foreground" role="status">
@@ -184,6 +189,45 @@ export function InstallPanel({ appKey, name, description, startUrl, iconSrc }: P
             </button>
           )}
         </div>
+      );
+
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- ícone PNG gerado pelo core, tamanho fixo */}
+      <img src={iconSrc} alt="" width={96} height={96} className="size-24 rounded-2xl border border-border bg-card" data-app-key={appKey} />
+      <div className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">{name}</h1>
+        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+      </div>
+
+      {apkFirst && apk ? (
+        <>
+          <div className="flex flex-col items-center gap-3">
+            <Button asChild size="lg" className="min-h-11">
+              <a href={apk.href} download>
+                <Download aria-hidden="true" />
+                Baixar o app · {apk.versionLabel}
+              </a>
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              Arquivo de {apk.sizeLabel}. Abra o arquivo baixado e toque em <strong className="text-foreground">Instalar</strong>. Se o
+              Android pedir, permita instalar apps do navegador. Quem já tem o app instala por cima, sem perder o login.
+            </p>
+          </div>
+          <details className="w-full text-sm">
+            <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">Prefere não baixar? Instalar pelo navegador</summary>
+            <div className="flex flex-col items-center gap-3 pt-2">{pwa}</div>
+          </details>
+        </>
+      ) : (
+        <>
+          {pwa}
+          {apk ? (
+            <a href={apk.href} download className="text-sm text-muted-foreground hover:underline">
+              Baixar o app para Android (APK · {apk.versionLabel})
+            </a>
+          ) : null}
+        </>
       )}
 
       <a href={startUrl} className="text-sm text-muted-foreground underline hover:text-foreground">

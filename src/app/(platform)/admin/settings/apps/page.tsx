@@ -1,5 +1,6 @@
 import { getMediaAsset } from "@/contexts/media";
 import { getSettingsPageData } from "@/platform/admin-shell/get-settings-page-data";
+import { apkDownloadPath, formatApkSize } from "@/platform/installable-apps/apk-policy";
 import { readInstallableApps } from "@/platform/installable-apps/read-apps";
 import type { PickableMedia } from "@/components/media-picker-field.actions";
 import { AddCustomAppForm } from "./_components/add-custom-app-form";
@@ -38,6 +39,16 @@ export default async function InstallableAppsPage() {
       name: app.name,
       shortName: app.shortName,
       icon: await iconFor(app.iconMediaId),
+      apk: app.apk
+        ? {
+            packageName: app.apk.packageName,
+            versionCode: app.apk.versionCode,
+            versionName: app.apk.versionName,
+            sizeLabel: formatApkSize(app.apk.size),
+            uploadedAt: app.apk.uploadedAt,
+            downloadPath: apkDownloadPath(app.key),
+          }
+        : null,
     })),
   );
 
@@ -46,9 +57,9 @@ export default async function InstallableAppsPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Apps instaláveis</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Escolha o que pode ser instalado no celular ou no computador como app (PWA), com nome e ícone próprios. Só as páginas de um app
-          ligado oferecem a instalação; o resto do site abre no navegador. O site não mostra aviso de instalação: compartilhe o
-          endereço <code className="rounded bg-muted px-1 py-0.5 text-xs">/instalar/&lt;app&gt;</code> (público, sem login) de cada app abaixo.
+          Escolha o que pode ser instalado no celular como app, com nome e ícone próprios. No Android, um app com APK enviado é
+          instalado pelo APK; sem APK (e no iPhone ou no computador), pelo navegador. O site não mostra aviso de instalação:
+          compartilhe o endereço <code className="rounded bg-muted px-1 py-0.5 text-xs">/instalar/&lt;app&gt;</code> (público, sem login) de cada app abaixo.
         </p>
       </div>
 

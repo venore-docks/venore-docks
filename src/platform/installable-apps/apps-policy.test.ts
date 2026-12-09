@@ -8,6 +8,7 @@ import {
   parseInstallableAppsSetting,
   resolveInstallableApps,
   siteAppCandidate,
+  withAppApk,
   withAppOverride,
   withCustomApp,
   withoutCustomApp,
@@ -42,6 +43,40 @@ describe("resolveInstallableApps", () => {
   it("sem nome padrao, usa rotulo · site", () => {
     const [app] = resolveInstallableApps([{ ...colabora, defaultName: null }], empty, "FEM");
     expect(app).toMatchObject({ name: "Colabora · FEM", shortName: "Colabora" });
+  });
+});
+
+describe("APK do app", () => {
+  const apk = {
+    storageKey: "installable-apps/colabora.app/3.apk",
+    packageName: "br.edu.fem.colabora",
+    versionCode: 3,
+    versionName: "1.2.0",
+    size: 48_000,
+    sha256: "b".repeat(64),
+    uploadedAt: "2026-12-01T10:00:00.000Z",
+  };
+
+  it("sem APK gravado, o app resolve com apk null", () => {
+    const [, app] = resolveInstallableApps([siteAppCandidate(), colabora], empty, "FEM");
+    expect(app.apk).toBeNull();
+  });
+
+  it("withAppApk grava e remove só o APK; salvar o formulário do app mantém o APK", () => {
+    const withApk = withAppApk(empty, "colabora.app", apk);
+    const edited = withAppOverride(withApk, "colabora.app", { enabled: true, name: "Chamados" });
+    const reparsed = parseInstallableAppsSetting(JSON.parse(JSON.stringify(edited)));
+    const [, app] = resolveInstallableApps([siteAppCandidate(), colabora], reparsed, "FEM");
+    expect(app).toMatchObject({ name: "Chamados", apk });
+
+    const removed = withAppApk(reparsed, "colabora.app", null);
+    expect(removed.apps["colabora.app"]).toMatchObject({ name: "Chamados" });
+    expect(removed.apps["colabora.app"]?.apk).toBeUndefined();
+  });
+
+  it("APK inválido no setting é ignorado", () => {
+    const setting = parseInstallableAppsSetting({ apps: { "colabora.app": { apk: { ...apk, sha256: "nope" } } } });
+    expect(setting.apps["colabora.app"]?.apk).toBeUndefined();
   });
 });
 

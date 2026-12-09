@@ -1,5 +1,7 @@
+import { parseApk } from "./apk-policy";
 import type {
   CustomInstallableApp,
+  InstallableAppApk,
   InstallableAppCandidate,
   InstallableAppOverride,
   InstallableAppsSetting,
@@ -74,6 +76,8 @@ function parseOverride(value: unknown): InstallableAppOverride | null {
   const shortName = cleanText(record.shortName, MAX_SHORT_NAME);
   if (shortName) override.shortName = shortName;
   if (typeof record.iconMediaId === "string" && record.iconMediaId.trim()) override.iconMediaId = record.iconMediaId.trim();
+  const apk = parseApk(record.apk);
+  if (apk) override.apk = apk;
   return override;
 }
 
@@ -139,6 +143,7 @@ export function resolveInstallableApps(
       name,
       shortName: override.shortName ?? (candidate.key === SITE_APP_KEY ? name : (candidate.defaultName?.trim() || candidate.label)).slice(0, MAX_SHORT_NAME),
       iconMediaId: override.iconMediaId ?? null,
+      apk: override.apk ?? null,
     };
   });
 }
@@ -177,8 +182,19 @@ export function manifestScopeFor(app: { startUrl: string; paths: string[] }): st
 
 // ---- Edição (usada pelas actions de /admin/settings/apps) ----------------------------------------------
 
-export function withAppOverride(setting: InstallableAppsSetting, key: string, override: InstallableAppOverride): InstallableAppsSetting {
-  const clean = parseOverride(override) ?? {};
+// Nome/ícone/ligado vêm do formulário; o APK não está nele, então o que já foi enviado fica.
+export function withAppOverride(
+  setting: InstallableAppsSetting,
+  key: string,
+  override: Omit<InstallableAppOverride, "apk">,
+): InstallableAppsSetting {
+  const clean = parseOverride({ ...override, apk: setting.apps[key]?.apk }) ?? {};
+  return { ...setting, apps: { ...setting.apps, [key]: clean } };
+}
+
+// Troca (ou remove, com null) só o APK do app, mantendo o resto do que o admin gravou.
+export function withAppApk(setting: InstallableAppsSetting, key: string, apk: InstallableAppApk | null): InstallableAppsSetting {
+  const clean = parseOverride({ ...setting.apps[key], apk: apk ?? undefined }) ?? {};
   return { ...setting, apps: { ...setting.apps, [key]: clean } };
 }
 

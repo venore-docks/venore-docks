@@ -1,5 +1,6 @@
 import { db } from "@/infrastructure/database/client";
 import { storagePort } from "@/infrastructure/storage";
+import { isReservedStorageKey } from "@/infrastructure/storage/reserved-prefixes";
 import { assetVariants, assets } from "./database/schema";
 import { inProcessJobsEnabled } from "@/shared/in-process-jobs";
 
@@ -25,6 +26,7 @@ export async function reconcileOrphanUploads(now: Date = new Date()): Promise<{ 
   let removed = 0;
   for (const object of objects) {
     if (knownPathnames.has(object.key)) continue;
+    if (isReservedStorageKey(object.key)) continue;
     if (object.uploadedAt.getTime() > cutoff) continue;
 
     await storagePort.remove(object.key);
