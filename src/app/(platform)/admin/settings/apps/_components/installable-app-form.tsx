@@ -95,7 +95,7 @@ export function InstallableAppForm({ app }: { app: InstallableAppRow }) {
         </div>
       </form>
 
-      <AppApkField appKey={app.key} apk={app.apk} />
+      <AppApkField appKey={app.key} appName={app.name} apk={app.apk} />
 
       {app.source === "custom" && (
         <form action={removeAction}>

@@ -18,7 +18,7 @@ export type InstallableAppApkRow = {
 const initialState: InstallableAppActionState = { error: null };
 
 // APK Android do app: vira o botão principal de /instalar/<key>. Pacote e versão saem do próprio arquivo.
-export function AppApkField({ appKey, apk }: { appKey: string; apk: InstallableAppApkRow | null }) {
+export function AppApkField({ appKey, appName, apk }: { appKey: string; appName: string; apk: InstallableAppApkRow | null }) {
   const [state, uploadAction, uploading] = useActionState(uploadAppApkAction, initialState);
   useActionToast({ pending: uploading, error: state.error, successMessage: "APK publicado." });
   const [removeState, removeAction, removing] = useActionState(removeAppApkAction, initialState);
@@ -27,7 +27,7 @@ export function AppApkField({ appKey, apk }: { appKey: string; apk: InstallableA
 
   return (
     <div className="space-y-2 border-t border-border pt-4">
-      <h3 className="text-sm font-semibold text-foreground">App Android (APK)</h3>
+      <h3 className="text-sm font-semibold text-foreground">App Android (APK) de {appName}</h3>
       {apk ? (
         <p className="text-xs text-muted-foreground">
           v{apk.versionName || apk.versionCode} (build {apk.versionCode}) · {apk.packageName} · {apk.sizeLabel} ·{" "}
@@ -36,7 +36,7 @@ export function AppApkField({ appKey, apk }: { appKey: string; apk: InstallableA
           </a>
         </p>
       ) : (
-        <p className="text-xs text-muted-foreground">Sem APK, a página de instalação oferece só o app pelo navegador.</p>
+        <p className="text-xs text-muted-foreground">Sem APK, a página de instalação de {appName} oferece só o app pelo navegador.</p>
       )}
       <form action={uploadAction} className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <input type="hidden" name="key" value={appKey} />
@@ -62,9 +62,9 @@ export function AppApkField({ appKey, apk }: { appKey: string; apk: InstallableA
       {apk && (
         <form action={removeAction}>
           <input type="hidden" name="key" value={appKey} />
-          <button type="submit" disabled={removing} className="text-sm text-muted-foreground hover:underline">
-            Remover o APK
-          </button>
+          <Button type="submit" variant="outline" disabled={removing}>
+            Remover o APK de {appName}
+          </Button>
         </form>
       )}
     </div>
