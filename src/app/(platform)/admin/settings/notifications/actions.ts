@@ -41,7 +41,7 @@ const DISCARD_MESSAGES: Record<NotificationDiscardReason, string> = {
   disabled_global: "As notificações estão desligadas. Ligue e salve antes de testar.",
   plugin_inactive: "Plugin inativo.",
   disabled_plugin: "Plugin silenciado.",
-  no_vapid: "Chaves VAPID não configuradas neste servidor.",
+  no_channel: "Nenhum canal de push configurado neste servidor (VAPID ou FCM).",
 };
 
 // Manda uma notificação de teste ao próprio admin (todos os dispositivos dele inscritos).

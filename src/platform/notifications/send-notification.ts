@@ -1,3 +1,4 @@
+import { isNativePushEnabled, sendNativePushToActor } from "@/contexts/native-push";
 import { isWebPushEnabled, sendPushToActor } from "@/contexts/web-push";
 import type { OperationResult } from "@/shared/types";
 import { isPluginActive } from "@/platform/plugin-engine/is-plugin-active";
@@ -17,7 +18,7 @@ export type NotificationInput = {
   icon?: string;
 };
 
-export type NotificationDiscardReason = "disabled_global" | "plugin_inactive" | "disabled_plugin" | "no_vapid";
+export type NotificationDiscardReason = "disabled_global" | "plugin_inactive" | "disabled_plugin" | "no_channel";
 
 export type NotificationOutcome =
   | { delivered: true; sent: number; pruned: number }
@@ -26,7 +27,7 @@ export type NotificationOutcome =
 export type NotifyResult = OperationResult<NotificationOutcome>;
 
 // Único ponto de entrada de notificação. Ordem dos gates: global → plugin ativo → plugin não
-// silenciado → VAPID → envio. Descarte não é erro (success: true, delivered: false); nunca lança.
+// silenciado → algum canal configurado (VAPID e/ou FCM) → envio nos canais disponíveis. Descarte não é erro (success: true, delivered: false); nunca lança.
 export async function notify(input: NotificationInput): Promise<NotifyResult> {
   try {
     if (!(await isNotificationsEnabled())) return discard("disabled_global");
@@ -36,18 +37,45 @@ export async function notify(input: NotificationInput): Promise<NotifyResult> {
       if (!(await isPluginNotificationAllowed(input.source))) return discard("disabled_plugin");
     }
 
-    if (!isWebPushEnabled()) return discard("no_vapid");
+    const web = isWebPushEnabled();
+    const native = isNativePushEnabled();
+    if (!web && !native) return discard("no_channel");
 
-    const result = await sendPushToActor(input.actorId, {
-      title: input.title,
-      body: input.body,
-      url: input.url,
-      tag: input.tag,
-      icon: input.icon,
-      source: input.source,
-    });
-    if (!result.success) return result;
-    return { success: true, data: { delivered: true, ...result.data } };
+    // Web Push (navegador/PWA) e push nativo (app Android via FCM): cada canal falha sozinho, sem derrubar o outro.
+    const [webResult, nativeResult] = await Promise.all([
+      web
+        ? sendPushToActor(input.actorId, {
+            title: input.title,
+            body: input.body,
+            url: input.url,
+            tag: input.tag,
+            icon: input.icon,
+            source: input.source,
+          })
+        : null,
+      native
+        ? sendNativePushToActor(input.actorId, {
+            title: input.title,
+            body: input.body,
+            url: input.url,
+            tag: input.tag,
+            source: input.source,
+          })
+        : null,
+    ]);
+    const results = [webResult, nativeResult].filter((r): r is NonNullable<typeof r> => r !== null);
+    const okResults = results.filter((r) => r.success);
+    // Só é erro se TODOS os canais ativos falharam.
+    if (okResults.length === 0) return results[0] as NotifyResult & { success: false };
+    let sent = 0;
+    let pruned = 0;
+    for (const r of okResults) {
+      if (r.success) {
+        sent += r.data.sent;
+        pruned += r.data.pruned;
+      }
+    }
+    return { success: true, data: { delivered: true, sent, pruned } };
   } catch {
     return { success: false, error: { code: "notifications.dispatch_failed", message: "Não foi possível enviar a notificação." } };
   }

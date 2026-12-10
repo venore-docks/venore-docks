@@ -15,6 +15,13 @@ vi.mock("@/contexts/web-push", () => ({
   sendPushToActor: (...a: unknown[]) => push(...a),
 }));
 
+const nativeOn = vi.fn();
+const nativePush = vi.fn();
+vi.mock("@/contexts/native-push", () => ({
+  isNativePushEnabled: () => nativeOn(),
+  sendNativePushToActor: (...a: unknown[]) => nativePush(...a),
+}));
+
 import { notify } from "./send-notification";
 
 const base = { source: "academy", actorId: "u1", title: "T", body: "B" };
@@ -25,6 +32,8 @@ describe("notify", () => {
     pluginActive.mockReset().mockResolvedValue(true);
     pluginAllowed.mockReset().mockResolvedValue(true);
     vapid.mockReset().mockReturnValue(true);
+    nativeOn.mockReset().mockReturnValue(false);
+    nativePush.mockReset().mockResolvedValue({ success: true, data: { sent: 1, pruned: 0 } });
     push.mockReset().mockResolvedValue({ success: true, data: { sent: 2, pruned: 1 } });
   });
 
@@ -50,9 +59,24 @@ describe("notify", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("descarta sem VAPID", async () => {
+  it("descarta sem nenhum canal (nem VAPID nem FCM)", async () => {
     vapid.mockReturnValue(false);
-    expect(await notify(base)).toEqual({ success: true, data: { delivered: false, reason: "no_vapid" } });
+    expect(await notify(base)).toEqual({ success: true, data: { delivered: false, reason: "no_channel" } });
+  });
+
+  it("entrega só pelo FCM quando não há VAPID", async () => {
+    vapid.mockReturnValue(false);
+    nativeOn.mockReturnValue(true);
+    expect(await notify(base)).toEqual({ success: true, data: { delivered: true, sent: 1, pruned: 0 } });
+    expect(push).not.toHaveBeenCalled();
+    expect(nativePush).toHaveBeenCalledWith("u1", expect.objectContaining({ title: "T", source: "academy" }));
+  });
+
+  it("soma os dois canais e um canal com erro não derruba o outro", async () => {
+    nativeOn.mockReturnValue(true);
+    expect(await notify(base)).toEqual({ success: true, data: { delivered: true, sent: 3, pruned: 1 } });
+    push.mockResolvedValue({ success: false, error: { code: "x", message: "y" } });
+    expect(await notify(base)).toEqual({ success: true, data: { delivered: true, sent: 1, pruned: 0 } });
   });
 
   it("origem core pula os gates de plugin", async () => {

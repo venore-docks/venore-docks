@@ -14,6 +14,11 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.54] - 2026-12-09
+
+### Added
+- Push nativo para o app Android (venore-app-android): contexto `native-push` (tabela `native_push.devices`, migração 0060), rota `POST/DELETE /api/native/devices` (registro do token FCM pela sessão do WebView) e envio pelo FCM HTTP v1 com mensagem só de dados. `notify()` passa a entregar nos dois canais (Web Push e FCM) e só descarta com `no_channel` quando nenhum está configurado (antes `no_vapid`). Requer `FCM_SERVICE_ACCOUNT_JSON` (service account do Firebase); sem ela o canal nativo fica desligado.
+
 ### Fixed
 - Bump `@venore/plugin-colabora` para v1.33.6: o número ao lado de cada setor no filtro do Início passa a ser o de chamados em aberto (antes, a quantidade de subsetores). Inclui a v1.33.5: as listas (Início do agente, Atribuídos a mim, Meus chamados, página do agente na Equipe) linkam o chamado pelo número; o Início do gestor não mostra mais a leitura da equipe antiga (cache de até 1 min, descartado pelo webhook do Zammad). Inclui a v1.33.4: o botão "Ativar avisos" do menu lateral saiu do plugin e volta com o core 0.9.54.
 
