@@ -62,11 +62,17 @@ textarea{width:100%;min-height:130px;padding:12px;font:13px ui-monospace,monospa
 .wide{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 .sum{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:6px 16px}.sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}.sum div:last-child{border:0}.sum span{color:var(--mut)}
 .back{margin-bottom:4px}
+.cart{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px 12px}.cn{display:flex;flex-direction:column;min-width:0;flex:1 1 140px}
+.qty{display:flex;gap:6px;align-items:center}.qty button{width:44px;height:44px;border-radius:10px;border:1px solid var(--in);background:#fff;font-size:20px;cursor:pointer}.qty input{width:64px;height:44px;text-align:center;padding:0;font-weight:700}.qty .x{color:var(--bad)}
+input[type=checkbox]{width:28px;height:28px;flex:none;padding:0}.chk{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.4}
+.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:14px}.warnbox p{margin:0}
+.b.Conferir{background:var(--warn-bg);color:var(--warn)}
+.cnt input{width:100px;height:44px;text-align:right}
 </style>
 </head>
 <body>
 <header><b>Almoxarifado</b>
-<nav aria-label="Telas"><button data-t="saida">Registrar saída</button><button data-t="entrada">Registrar entrada</button><button data-t="estoque">Estoque</button><button data-t="historico">Histórico geral</button></nav></header>
+<nav aria-label="Telas"><button data-t="saida">Registrar saída</button><button data-t="entrada">Registrar entrada</button><button data-t="estoque">Estoque</button><button data-t="contagem">Contagem</button><button data-t="historico">Histórico geral</button></nav></header>
 <main id="app"></main>
 
 <script id="dados" type="application/json">
@@ -81,7 +87,7 @@ textarea{width:100%;min-height:130px;padding:12px;font:13px ui-monospace,monospa
     {"id":"lixo","nome":"Saco de lixo 100L","unidade":"pacote c/ 10","plural":"pacotes","categoria":"Limpeza","minimo":8},
     {"id":"caneta","nome":"Caneta esferográfica azul","unidade":"unidade","plural":"unidades","categoria":"Escritório","minimo":50}
   ],
-  "usuarios": ["Adoniran","Adriana Costa","Ana Souza","Bruno Alves","Carla Mendes","Daniel Rocha","Equipe Limpeza","Marcos Lima","Marta Ribeiro","Paulo Nunes"],
+  "usuarios": ["Adoniran","Adriana Costa","Ana Souza","Bruno Alves","Carla Mendes","Daniel Rocha","Equipe Limpeza","Equipe RH","Marcos Lima","Marta Ribeiro","Paulo Nunes"],
   "movimentos": [
     {"id":1,"item":"luva","tipo":"Ajuste","qtd":14,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
     {"id":2,"item":"luva","tipo":"Saída","qtd":-2,"quem":"Marcos Lima","motivo":"Limpeza do 2º andar","quando":"10/12 09:12"},
@@ -112,10 +118,10 @@ const saldo = (id) => D.movimentos.filter((m) => m.item === id).reduce((a, m) =>
 const situacao = (i) => { const s = saldo(i.id); return s === 0 ? ['zero','Zerado'] : s < i.minimo ? ['low','Abaixo do mínimo'] : ['ok','Em dia']; };
 const agora = () => { const d = new Date(), p = (n) => String(n).padStart(2,'0'); return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes()); };
 let nextId = 100;
-const novaSaida = () => ({passo:1,item:null,qtd:1,quem:'',buscaQuem:'',motivo:'',busca:'',ok:null});
+const novaSaida = () => ({passo:1,carrinho:[],quem:'',buscaQuem:'',motivo:'',busca:'',forcar:false,ok:null});
 const S = { tela:'saida', aviso:'', saida:novaSaida(),
   entrada:{modo:'lancar',item:'fita',qtd:24,nf:'',forn:'',busca:'',csv:'',ok:null},
-  estoque:{filtro:'todos',busca:''}, item:{id:'papel'}, geral:{tipo:'todos',item:'todos',busca:''} };
+  estoque:{filtro:'todos',busca:''}, contagem:{vals:{},ok:null}, item:{id:'papel'}, geral:{tipo:'todos',item:'todos',busca:''} };
 const EXEMPLO = 'item;quantidade;nf;fornecedor\nPilha AA;48;[NÚMERO];[FORNECEDOR]\nLâmpada LED 9W;20;[NÚMERO];[FORNECEDOR]\nFita adesiva transparente;12;[NÚMERO];[FORNECEDOR]\nGrampeador 26/6;5;[NÚMERO];[FORNECEDOR]\nCaneta esferográfica azul;abc;[NÚMERO];[FORNECEDOR]';
 
 const matches = (i, q) => { q = norm(q); return !q || norm(i.nome).includes(q) || i.id.includes(q); };
@@ -124,35 +130,51 @@ function sugestoes(q){ q = norm(q); if(!q) return [];
 
 function pickList(key){
   const st = S[key];
-  return D.itens.filter((i) => matches(i, st.busca)).slice(0,5).map((i) => `<button class="opt-btn" data-pick="${key}:${i.id}" aria-pressed="${i.id===st.item}"><span>${esc(i.nome)}<small>${esc(i.unidade)}</small></span><b class="mut">Saldo ${saldo(i.id)}</b></button>`).join('') || '<p class="hint">Nenhum item encontrado.</p>';
+  return D.itens.filter((i) => matches(i, st.busca)).slice(0,5).map((i) => `<button class="opt-btn" data-pick="${key}:${i.id}" aria-pressed="${key==='saida'?st.carrinho.some((l)=>l.item===i.id):i.id===st.item}"><span>${esc(i.nome)}<small>${esc(i.unidade)}</small></span><b class="mut">Saldo ${saldo(i.id)}</b></button>`).join('') || '<p class="hint">Nenhum item encontrado.</p>';
 }
 
-/* ---------- SAÍDA (wizard) ---------- */
+/* ---------- SAÍDA (carrinho + wizard de 3 passos) ---------- */
+const freqQuem = () => { const c = {}; D.movimentos.filter((m) => m.tipo === 'Saída' && D.usuarios.includes(m.quem)).forEach((m) => { c[m.quem] = (c[m.quem]||0) + 1; }); return Object.entries(c).sort((x,y) => y[1]-x[1]).slice(0,5).map((e) => e[0]); };
+const linhasCarrinho = (st) => st.carrinho.map((l) => { const it = item(l.item), s = saldo(it.id); return {l, it, s, over:l.qtd > s, apos:Math.max(0, s - l.qtd), dif:Math.max(0, l.qtd - s)}; });
+
 function viewSaida(){
   const st = S.saida;
   if (st.ok) return `<div class="form"><h1>Saída registrada</h1><div class="toast"><span>${esc(st.ok.texto)}</span><button data-undo>Desfazer</button></div><button class="cta" data-nova>Registrar outra saída</button></div>`;
-  const it = st.item ? item(st.item) : null, s = it ? saldo(it.id) : 0, over = it && st.qtd > s;
+  const ls = linhasCarrinho(st), over = ls.filter((x) => x.over);
   let corpo = '', podeAvancar = false;
   if (st.passo === 1){
-    podeAvancar = !!it;
-    corpo = `<div class="f"><label for="busca">O que saiu?</label><input id="busca" type="search" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="saida.busca"><div class="list">${pickList('saida')}</div></div>`;
+    podeAvancar = ls.length > 0 && ls.every((x) => x.l.qtd >= 1);
+    corpo = `<div class="f"><label for="busca">O que saiu? <span class="opt">(toque para adicionar)</span></label><input id="busca" type="search" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="saida.busca"><div class="list">${pickList('saida')}</div></div>
+    ${ls.length?`<div class="f"><span class="l">Itens da retirada (${ls.length})</span><div class="list">${ls.map(({l,it,s,over:o,apos}) => `<div class="cart"><div class="cn"><b>${esc(it.nome)}</b><span class="hint ${o?'err':''}">${o?`Só há ${s} no sistema`:`Saldo ${s} → ${apos}`} · ${esc(it.unidade)}</span></div><div class="qty"><button aria-label="Diminuir" data-cm="${it.id}:-1">−</button><input type="number" inputmode="numeric" min="1" aria-label="Quantidade de ${esc(it.nome)}" data-cq="${it.id}" value="${l.qtd||''}"><button aria-label="Aumentar" data-cm="${it.id}:1">+</button><button class="x" aria-label="Remover ${esc(it.nome)}" data-crm="${it.id}">✕</button></div></div>`).join('')}</div></div>`:''}`;
   } else if (st.passo === 2){
-    podeAvancar = !over;
-    const apos = s - st.qtd, baixo = !over && apos < it.minimo ? ` (abaixo do mínimo de ${it.minimo})` : '';
-    corpo = `<div class="f"><span class="l">Quantas ${esc(it.plural)} de “${esc(it.nome)}”?</span><div class="step"><button aria-label="Diminuir" data-qtd="saida:-1">−</button><output aria-live="polite">${st.qtd}</output><button aria-label="Aumentar" data-qtd="saida:1">+</button></div><span class="hint ${over?'err':''}">${over?`Saldo insuficiente: só há ${s} em estoque.`:`Saldo depois da saída: ${apos}${baixo}`}</span></div>`;
-  } else if (st.passo === 3){
     podeAvancar = !!st.quem;
-    const sug = st.quem ? [] : sugestoes(st.buscaQuem);
+    const sug = st.quem ? [] : sugestoes(st.buscaQuem), freq = freqQuem();
     corpo = `<div class="f"><label for="quem">Quem retirou?</label><input id="quem" autocomplete="off" value="${esc(st.buscaQuem)}" placeholder="Comece a digitar o nome…" data-in="saida.buscaQuem">
       ${st.quem?`<span class="hint" style="color:var(--ok)">✓ ${esc(st.quem)}</span>`:''}
+      ${!st.quem && !st.buscaQuem.trim() && freq.length ? `<span class="hint">Retiram com mais frequência</span><div class="chips">${freq.map((u)=>`<button class="chip" data-user="${esc(u)}">${esc(u)}</button>`).join('')}</div>`:''}
       <div class="list">${sug.map((u)=>`<button class="opt-btn" data-user="${esc(u)}" style="min-height:52px"><span>${esc(u)}</span></button>`).join('')}</div>
       ${!st.quem && st.buscaQuem.trim() && !sug.length ? '<span class="hint err">Ninguém com esse nome. Só usuários cadastrados no site podem retirar.</span>' : ''}</div>
       <div class="f"><label for="motivo">Para quê? <span class="opt">(opcional)</span></label><input id="motivo" value="${esc(st.motivo)}" placeholder="Ex.: manutenção do 2º andar" data-in="saida.motivo"></div>`;
   } else {
-    corpo = `<div class="sum"><div><span>Item</span><b>${esc(it.nome)}</b></div><div><span>Quantidade</span><b>${st.qtd} ${esc(it.plural)}</b></div><div><span>Retirado por</span><b>${esc(st.quem)}</b></div><div><span>Motivo</span><b>${esc(st.motivo||'—')}</b></div><div><span>Saldo depois</span><b>${s-st.qtd}</b></div></div>`;
+    podeAvancar = !over.length || st.forcar;
+    corpo = `<div class="sum"><div><span>Retirado por</span><b>${esc(st.quem)}</b></div><div><span>Motivo</span><b>${esc(st.motivo||'—')}</b></div>${ls.map(({l,it,apos})=>`<div><span>${esc(it.nome)}</span><b>${l.qtd} ${esc(it.plural)} <span class="mut" style="font-weight:400">→ saldo ${apos}</span></b></div>`).join('')}</div>
+    ${over.length?`<div class="warnbox"><b>Saldo insuficiente no sistema</b><p>${over.map(({it,s,l})=>`${esc(it.nome)}: o sistema tem ${s}, está saindo ${l.qtd}.`).join('<br>')}</p><label class="chk"><input type="checkbox" data-forcar ${st.forcar?'checked':''}><span>Registrar mesmo assim. Cria um ajuste de entrada marcado “Conferir” para o saldo bater.</span></label></div>`:''}`;
   }
-  const bar = `<div class="bar">${st.passo>1?'<button class="sec" data-passo="-1">Voltar</button>':''}${st.passo<4?`<button class="cta" data-passo="1" ${podeAvancar?'':'disabled'}>Continuar</button>`:'<button class="cta" data-go="saida">Registrar saída</button>'}</div>`;
-  return `<div class="form"><div><h1 style="margin-bottom:6px">Registrar saída</h1><span class="hint">Passo ${st.passo} de 4</span><ol class="steps">${[1,2,3,4].map((n)=>`<li class="${n<=st.passo?'on':''}"></li>`).join('')}</ol></div>${corpo}${bar}</div>`;
+  const bar = `<div class="bar">${st.passo>1?'<button class="sec" data-passo="-1">Voltar</button>':''}${st.passo<3?`<button class="cta" data-passo="1" ${podeAvancar?'':'disabled'}>Continuar</button>`:`<button class="cta" data-go="saida" ${podeAvancar?'':'disabled'}>Registrar saída</button>`}</div>`;
+  return `<div class="form"><div><h1 style="margin-bottom:6px">Registrar saída</h1><span class="hint">Passo ${st.passo} de 3</span><ol class="steps">${[1,2,3].map((n)=>`<li class="${n<=st.passo?'on':''}"></li>`).join('')}</ol></div>${corpo}${bar}</div>`;
+}
+
+/* ---------- CONTAGEM FÍSICA ---------- */
+function viewContagem(){
+  const c = S.contagem;
+  const rows = D.itens.map((i) => { const s = saldo(i.id), raw = c.vals[i.id] ?? '', n = raw === '' ? null : Number(raw), ok = n !== null && Number.isInteger(n) && n >= 0; return {i, s, raw, ok, erro: raw !== '' && !ok, dif: ok ? n - s : null}; });
+  const contados = rows.filter((r) => r.ok).length, div = rows.filter((r) => r.ok && r.dif !== 0).length;
+  return `<div class="wide"><h1 style="margin:0">Contagem física</h1><p class="hint" style="margin:0">Conte na prateleira e digite o que encontrou. Deixe em branco o que não contou. Nada muda no saldo até você aplicar.</p>
+  <div class="tw cnt"><table style="min-width:560px"><thead><tr><th>Item</th><th class="r">No sistema</th><th class="r">Contado</th><th>Diferença</th></tr></thead><tbody>
+  ${rows.map((r)=>`<tr><td><b>${esc(r.i.nome)}</b> <span class="mut" style="font-size:12px">${esc(r.i.unidade)}</span></td><td class="r">${r.s}</td><td class="r"><input type="number" inputmode="numeric" min="0" aria-label="Contado: ${esc(r.i.nome)}" data-cv="${r.i.id}" value="${esc(r.raw)}"></td><td>${r.erro?'<span class="b zero">Número inválido</span>':r.dif===null?'<span class="mut">—</span>':r.dif===0?'<span class="b Entrada">Confere</span>':`<span class="b ${r.dif>0?'low':'zero'}">${sinal(r.dif)}</span>`}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${c.ok?`<div class="toast"><span>${esc(c.ok.texto)}</span><button data-undo>Desfazer</button></div>`:''}
+  <button class="cta" data-apl="1" ${div?'':'disabled'}>${div?`Aplicar contagem: ${div} ${div===1?'ajuste':'ajustes'} (${contados} contados)`:contados?'Tudo confere, nada a ajustar':'Aplicar contagem'}</button></div>`;
 }
 
 /* ---------- ENTRADA (simples + importação) ---------- */
@@ -191,12 +213,12 @@ function viewEntrada(){
   const it = item(st.item), apos = saldo(it.id) + st.qtd;
   return `<div class="form"><h1>Registrar entrada</h1>${abas}
   <div class="f"><label for="busca">1. O que chegou?</label><input id="busca" type="search" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="entrada.busca"><div class="list">${pickList('entrada')}</div></div>
-  <div class="f"><span class="l">2. Quantas ${esc(it.plural)}?</span><div class="step"><button aria-label="Diminuir" data-qtd="entrada:-1">−</button><output aria-live="polite">${st.qtd}</output><button aria-label="Aumentar" data-qtd="entrada:1">+</button></div>
+  <div class="f"><span class="l">2. Quantas ${esc(it.plural)}?</span><div class="step"><button aria-label="Diminuir" data-qtd="entrada:-1">−</button><input type="number" inputmode="numeric" min="1" aria-label="Quantidade" data-in="entrada.qtd" value="${st.qtd||''}" style="flex:1;min-width:0;text-align:center;font-size:24px;font-weight:700;height:56px"><button aria-label="Aumentar" data-qtd="entrada:1">+</button></div>
   <span class="hint">Saldo depois da entrada: ${apos}${apos>=it.minimo?` (acima do mínimo de ${it.minimo})`:` (ainda abaixo do mínimo de ${it.minimo})`}</span></div>
   <div class="f"><label for="nf">Nota fiscal ou documento <span class="opt">(opcional)</span></label><input id="nf" value="${esc(st.nf)}" placeholder="Número da NF" data-in="entrada.nf"></div>
   <div class="f"><label for="forn">Fornecedor <span class="opt">(opcional, texto livre)</span></label><input id="forn" value="${esc(st.forn)}" placeholder="Nome do fornecedor" data-in="entrada.forn"></div>
   <p class="hint">Data, hora e quem registrou ficam gravados automaticamente.</p>${toast}
-  <button class="cta" data-go="entrada">Registrar entrada</button></div>`;
+  <button class="cta" data-go="entrada" ${st.qtd>0?'':'disabled'}>Registrar entrada</button></div>`;
 }
 
 /* ---------- ESTOQUE ---------- */
@@ -206,7 +228,7 @@ function viewEstoque(){
   const rows = todos.filter((r) => matches(r.i, st.busca) && (st.filtro==='todos' || r.sit[0]!=='ok'));
   const ultima = (id) => { const m = D.movimentos.filter((x)=>x.item===id && x.tipo==='Saída').pop(); return m ? m.quando : '—'; };
   return `<h1>Estoque</h1>
-  <div class="cards"><div><span>Abaixo do mínimo</span><strong style="color:var(--warn)">${todos.filter((r)=>r.sit[0]==='low').length}</strong></div><div><span>Zerados</span><strong style="color:var(--bad)">${todos.filter((r)=>r.sit[0]==='zero').length}</strong></div><div><span>Última contagem física</span><strong>[DATA]</strong></div></div>
+  <div class="cards"><div><span>Abaixo do mínimo</span><strong style="color:var(--warn)">${todos.filter((r)=>r.sit[0]==='low').length}</strong></div><div><span>Zerados</span><strong style="color:var(--bad)">${todos.filter((r)=>r.sit[0]==='zero').length}</strong></div><div><span>Divergências a conferir</span><strong style="color:var(--warn)">${D.movimentos.filter((m)=>m.pendente).length}</strong></div><div><span>Última contagem física</span><strong>${(D.movimentos.filter((m)=>String(m.motivo).startsWith('Contagem física')).pop()||{quando:'[DATA]'}).quando.split(' ')[0]}</strong></div></div>
   <div class="row"><input type="search" aria-label="Buscar item" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="estoque.busca" style="max-width:420px;height:44px"><div class="chips"><button class="chip" data-f="todos" aria-pressed="${st.filtro==='todos'}">Todos</button><button class="chip" data-f="repor" aria-pressed="${st.filtro==='repor'}">Precisam de reposição</button></div></div>
   <div class="tw"><table><thead><tr><th>Item</th><th>Categoria</th><th class="r">Saldo</th><th class="r">Mínimo</th><th>Situação</th><th>Última saída</th></tr></thead><tbody>
   ${rows.map((r)=>`<tr><td><button class="link" data-open="${r.i.id}" title="Ver histórico do item">${esc(r.i.nome)}</button> <span class="mut" style="font-size:12px">${esc(r.i.unidade)}</span></td><td class="mut">${esc(r.i.categoria)}</td><td class="r"><b>${r.s}</b></td><td class="r mut">${r.i.minimo}</td><td><span class="b ${r.sit[0]}">${r.sit[1]}</span></td><td class="mut">${ultima(r.i.id)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Nenhum item.</td></tr>'}
@@ -225,7 +247,7 @@ function viewItem(){
   return `<button class="link back" data-t="estoque">← Voltar ao estoque</button><div class="two"><section>
   <div class="row" style="justify-content:space-between"><h1 style="margin:0">${esc(it.nome)} <span class="mut" style="font-size:14px;font-weight:400">${esc(it.unidade)} · ${esc(it.categoria)}</span></h1><span class="mut">Saldo <b style="font-size:22px;color:var(--fg)">${saldo(it.id)}</b> · mín. ${it.minimo} · <span class="b ${situacao(it)[0]}">${situacao(it)[1]}</span></span></div>${aviso()}
   <div class="tw"><table><thead><tr><th>Quando</th><th>Tipo</th><th class="r">Qtde</th><th>Quem / documento</th><th>Motivo</th><th class="r">Saldo após</th><th></th></tr></thead><tbody>
-  ${linhas.map(({m,apos})=>`<tr class="${m.estornadoPor?'undone':''}"><td style="white-space:nowrap">${m.quando}</td><td><span class="b ${m.tipo}">${m.tipo}</span></td><td class="r" style="white-space:nowrap"><b>${sinal(m.qtd)}</b></td><td>${esc(m.quem)}</td><td class="mut">${esc(m.motivo)}</td><td class="r">${apos}</td><td class="r" style="white-space:nowrap">${m.estornadoPor?'<span class="mut" style="font-size:12px">Estornada</span>':podeEstornar(m)?`<button class="sm" data-rev="${m.id}">Estornar</button>`:''}</td></tr>`).join('')}
+  ${linhas.map(({m,apos})=>`<tr class="${m.estornadoPor?'undone':''}"><td style="white-space:nowrap">${m.quando}</td><td><span class="b ${m.tipo}">${m.tipo}</span></td><td class="r" style="white-space:nowrap"><b>${sinal(m.qtd)}</b></td><td>${esc(m.quem)}</td><td class="mut">${esc(m.motivo)}</td><td class="r">${apos}</td><td class="r" style="white-space:nowrap">${m.estornadoPor?'<span class="mut" style="font-size:12px">Estornada</span>':podeEstornar(m)?`<button class="sm" data-rev="${m.id}">Estornar</button>`:m.pendente?`<span class="b Conferir">Conferir</span> <button class="sm" data-conf="${m.id}">Conferido</button>`:''}</td></tr>`).join('')}
   </tbody></table></div></section>
   <aside><h2>Errou um lançamento?</h2><p>Nada é apagado nem editado. O estorno cria uma linha nova que desfaz a anterior, e as duas ficam no histórico com data e autor.</p><p>Assim o saldo sempre bate com a soma das movimentações.</p></aside></div>`;
 }
@@ -239,32 +261,45 @@ function viewGeral(){
   <select aria-label="Item" data-sel="item" style="width:auto;height:44px;max-width:260px"><option value="todos">Todos os itens</option>${D.itens.map((i)=>`<option value="${i.id}" ${g.item===i.id?'selected':''}>${esc(i.nome)}</option>`).join('')}</select>
   <span class="mut">${rows.length} ${rows.length===1?'movimentação':'movimentações'}</span></div>${aviso()}
   <div class="tw"><table><thead><tr><th>Quando</th><th>Item</th><th>Tipo</th><th class="r">Qtde</th><th>Quem / documento</th><th>Motivo</th><th></th></tr></thead><tbody>
-  ${rows.map((m)=>`<tr class="${m.estornadoPor?'undone':''}"><td style="white-space:nowrap">${m.quando}</td><td><button class="link" data-open="${m.item}">${esc(item(m.item).nome)}</button></td><td><span class="b ${m.tipo}">${m.tipo}</span></td><td class="r" style="white-space:nowrap"><b>${sinal(m.qtd)}</b></td><td>${esc(m.quem)}</td><td class="mut">${esc(m.motivo)}</td><td class="r" style="white-space:nowrap">${m.estornadoPor?'<span class="mut" style="font-size:12px">Estornada</span>':podeEstornar(m)?`<button class="sm" data-rev="${m.id}">Estornar</button>`:''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Nenhuma movimentação.</td></tr>'}
+  ${rows.map((m)=>`<tr class="${m.estornadoPor?'undone':''}"><td style="white-space:nowrap">${m.quando}</td><td><button class="link" data-open="${m.item}">${esc(item(m.item).nome)}</button></td><td><span class="b ${m.tipo}">${m.tipo}</span></td><td class="r" style="white-space:nowrap"><b>${sinal(m.qtd)}</b></td><td>${esc(m.quem)}</td><td class="mut">${esc(m.motivo)}</td><td class="r" style="white-space:nowrap">${m.estornadoPor?'<span class="mut" style="font-size:12px">Estornada</span>':podeEstornar(m)?`<button class="sm" data-rev="${m.id}">Estornar</button>`:m.pendente?`<span class="b Conferir">Conferir</span> <button class="sm" data-conf="${m.id}">Conferido</button>`:''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Nenhuma movimentação.</td></tr>'}
   </tbody></table></div>`;
 }
 
-const VIEWS = { saida:viewSaida, entrada:viewEntrada, estoque:viewEstoque, item:viewItem, historico:viewGeral };
+const VIEWS = { saida:viewSaida, entrada:viewEntrada, estoque:viewEstoque, contagem:viewContagem, item:viewItem, historico:viewGeral };
 
 function render(){
-  const a = document.activeElement, foco = a && a.dataset ? a.dataset.in : null, pos = foco && a.selectionStart != null ? a.selectionStart : 0;
+  const a = document.activeElement, dd = a && a.dataset ? a.dataset : {};
+  const sel = dd.in ? `[data-in="${dd.in}"]` : dd.cq ? `[data-cq="${dd.cq}"]` : dd.cv ? `[data-cv="${dd.cv}"]` : null;
+  const pos = sel && a.selectionStart != null ? a.selectionStart : 0;
   $('#app').innerHTML = VIEWS[S.tela]();
   const nav = S.tela === 'item' ? 'estoque' : S.tela;
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.t === nav ? 'page' : 'false'));
-  if (foco){ const el = document.querySelector(`[data-in="${foco}"]`); if (el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} } }
+  if (sel){ const el = document.querySelector(sel); if (el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} } }
+  else if (S.tela === 'saida' && S.saida.passo === 2 && !S.saida.ok && !S.saida.quem && !dd.user){ const q = $('#quem'); if (q) q.focus(); }
 }
 
-function push(it, tipo, qtd, quem, motivo){ const m = {id:nextId++, item:it.id, tipo, qtd, quem, motivo, quando:agora()}; D.movimentos.push(m); return m.id; }
+function push(it, tipo, qtd, quem, motivo, extra){ const m = Object.assign({id:nextId++, item:it.id, tipo, qtd, quem, motivo, quando:agora()}, extra||{}); D.movimentos.push(m); return m.id; }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-t],[data-pick],[data-qtd],[data-user],[data-passo],[data-go],[data-undo],[data-nova],[data-f],[data-rev],[data-open],[data-modo],[data-exemplo],[data-imp]');
+  const t = e.target.closest('[data-t],[data-pick],[data-cm],[data-crm],[data-conf],[data-apl],[data-qtd],[data-user],[data-passo],[data-go],[data-undo],[data-nova],[data-f],[data-rev],[data-open],[data-modo],[data-exemplo],[data-imp]');
   if (!t) return;
   const d = t.dataset;
   if (d.t){ S.tela = d.t; S.aviso = ''; }
   else if (d.open){ S.item.id = d.open; S.tela = 'item'; S.aviso = ''; }
-  else if (d.pick){ const [k,id] = d.pick.split(':'); S[k].item = id; S[k].qtd = 1; S[k].ok = null; if (k==='saida') S.saida.passo = 2; }
+  else if (d.pick){ const [k,id] = d.pick.split(':');
+    if (k === 'saida'){ const l = S.saida.carrinho.find((x) => x.item === id); if (l) l.qtd++; else S.saida.carrinho.push({item:id, qtd:1}); S.saida.busca = ''; }
+    else { S[k].item = id; S[k].qtd = 1; S[k].ok = null; } }
+  else if (d.cm){ const [id,n] = d.cm.split(':'), l = S.saida.carrinho.find((x) => x.item === id); l.qtd = Math.max(1, l.qtd + Number(n)); }
+  else if (d.crm){ S.saida.carrinho = S.saida.carrinho.filter((x) => x.item !== d.crm); }
+  else if (d.conf){ D.movimentos.find((m) => m.id === Number(d.conf)).pendente = false; }
+  else if (d.apl){
+    const c = S.contagem, ids = [];
+    D.itens.forEach((i) => { const raw = c.vals[i.id] ?? ''; if (raw === '') return; const n = Number(raw); if (!Number.isInteger(n) || n < 0) return; const dif = n - saldo(i.id); if (dif) ids.push(push(i, 'Ajuste', dif, '[OPERADOR]', 'Contagem física ' + agora())); });
+    c.ok = { ids, texto: `Contagem aplicada: ${ids.length} ${ids.length===1?'ajuste':'ajustes'}.` }; c.vals = {};
+  }
   else if (d.qtd){ const [k,n] = d.qtd.split(':'); S[k].qtd = Math.max(1, S[k].qtd + Number(n)); S[k].ok = null; }
   else if (d.user){ S.saida.quem = d.user; S.saida.buscaQuem = d.user; }
-  else if (d.passo){ S.saida.passo = Math.min(4, Math.max(1, S.saida.passo + Number(d.passo))); }
+  else if (d.passo){ S.saida.passo = Math.min(3, Math.max(1, S.saida.passo + Number(d.passo))); }
   else if (d.nova !== undefined){ S.saida = novaSaida(); }
   else if (d.modo){ S.entrada.modo = d.modo; S.entrada.ok = null; }
   else if (d.exemplo !== undefined){ S.entrada.csv = EXEMPLO; S.entrada.ok = null; }
@@ -274,8 +309,12 @@ document.addEventListener('click', (e) => {
     S.entrada.ok = { ids, texto: `${ids.length} ${ids.length===1?'entrada importada':'entradas importadas'}.` }; S.entrada.csv = '';
   }
   else if (d.go === 'saida'){
-    const st = S.saida, it = item(st.item), id = push(it, 'Saída', -st.qtd, st.quem, st.motivo || '—');
-    st.ok = { ids:[id], texto:`${st.qtd} ${it.plural} de ${it.nome} para ${st.quem}. Saldo agora: ${saldo(it.id)}.` };
+    const st = S.saida, ls = linhasCarrinho(st), ids = []; let div = 0;
+    ls.forEach(({l, it, s: sd, over, dif}) => {
+      if (over){ ids.push(push(it, 'Ajuste', dif, '[OPERADOR]', `Divergência: saída de ${l.qtd} com saldo ${sd} no sistema. Conferir.`, {pendente:true})); div++; }
+      ids.push(push(it, 'Saída', -l.qtd, st.quem, st.motivo || '—'));
+    });
+    st.ok = { ids, texto: `${ls.length} ${ls.length===1?'item':'itens'} para ${st.quem}.` + (div ? ` ${div} ${div===1?'divergência':'divergências'} para conferir.` : '') };
   }
   else if (d.go === 'entrada'){
     const st = S.entrada, it = item(st.item), id = push(it, 'Entrada', st.qtd, [st.nf && 'NF '+st.nf, st.forn].filter(Boolean).join(' · ') || 'Entrada sem documento', 'Recebimento');
@@ -295,13 +334,19 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('input', (e) => {
   const k = e.target.dataset.in; if (!k) return;
-  const [a,b] = k.split('.'); S[a][b] = e.target.value;
+  const [a,b] = k.split('.'); S[a][b] = k === 'entrada.qtd' ? Math.max(0, parseInt(e.target.value) || 0) : e.target.value;
   if (k === 'saida.buscaQuem') S.saida.quem = '';
   render();
 });
+document.addEventListener('input', (e) => {
+  const d = e.target.dataset;
+  if (d.cq){ S.saida.carrinho.find((x) => x.item === d.cq).qtd = Math.max(0, parseInt(e.target.value) || 0); render(); }
+  else if (d.cv){ S.contagem.vals[d.cv] = e.target.value; S.contagem.ok = null; render(); }
+});
 document.addEventListener('change', (e) => {
   const d = e.target.dataset;
-  if (d.sel){ S.geral[d.sel] = e.target.value; render(); }
+  if (d.forcar !== undefined){ S.saida.forcar = e.target.checked; render(); }
+  else if (d.sel){ S.geral[d.sel] = e.target.value; render(); }
   else if (d.file !== undefined && e.target.files[0]){ const r = new FileReader(); r.onload = () => { S.entrada.csv = String(r.result); S.entrada.ok = null; render(); }; r.readAsText(e.target.files[0]); }
 });
 render();
