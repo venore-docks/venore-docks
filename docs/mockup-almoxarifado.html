@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Almoxarifado — mockup</title>
+<style>
+:root{--bg:oklch(0.985 0.004 220);--card:#fff;--fg:oklch(0.22 0.02 230);--mut:oklch(0.42 0.02 230);--bd:oklch(0.9 0.01 220);--in:oklch(0.82 0.015 220);--pri:oklch(0.488 0.089 219.5);--pri-d:oklch(0.4 0.09 219.5);--pri-s:oklch(0.95 0.03 219.5);--warn-bg:oklch(0.95 0.06 85);--warn:oklch(0.4 0.1 65);--bad-bg:oklch(0.94 0.04 27);--bad:oklch(0.42 0.17 27);--ok-bg:oklch(0.95 0.04 160);--ok:oklch(0.32 0.07 160)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid oklch(0.62 0.12 219.5);outline-offset:2px}
+header{background:var(--pri);color:#fff;padding:0 16px;min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px}
+header b{font-size:18px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+nav button{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:14px;cursor:pointer}
+nav button[aria-current=page]{background:var(--pri-d);font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:16px}
+h1{margin:0 0 16px;font-size:22px}
+.form{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.f{display:flex;flex-direction:column;gap:8px}
+.f>label,.f>.l{font-size:14px;font-weight:600}
+.opt{font-weight:400;color:var(--mut)}
+input,select{height:48px;padding:0 14px;font-size:16px;border:1px solid var(--in);border-radius:10px;background:#fff;color:var(--fg);width:100%}
+.opt-btn{min-height:60px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--in);border-radius:12px;background:#fff;color:var(--fg);cursor:pointer;text-align:left;width:100%}
+.opt-btn[aria-pressed=true]{border:2px solid var(--pri);background:var(--pri-s)}
+.opt-btn small{display:block;color:var(--mut);font-size:12px}
+.list{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--in);background:#fff;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{border:2px solid var(--pri);background:var(--pri-s);color:oklch(0.3 0.07 219.5)}
+.step{display:flex;gap:12px;align-items:center}
+.step button{width:56px;height:56px;border-radius:12px;border:1px solid var(--in);background:#fff;font-size:28px;cursor:pointer}
+.step output{flex:1;height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:700;background:#fff;border:1px solid var(--in);border-radius:12px}
+.hint{font-size:13px;font-weight:500;color:var(--mut)}.hint.err{color:var(--bad)}
+.cta{height:56px;border:0;border-radius:12px;background:var(--pri);color:#fff;font-size:17px;font-weight:700;cursor:pointer;width:100%}
+.cta:disabled{background:oklch(0.62 0.02 220);cursor:not-allowed}
+.toast{padding:12px 14px;border-radius:10px;background:var(--ok-bg);color:var(--ok);font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toast button{height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--ok);background:transparent;color:var(--ok);font-weight:600;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.cards{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.cards>div{flex:1 1 200px;background:#fff;border:1px solid var(--bd);border-radius:12px;padding:16px}
+.cards span{display:block;font-size:13px;color:var(--mut)}.cards strong{font-size:28px}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--bd);border-radius:12px}
+table{width:100%;min-width:760px;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--mut);padding:10px 14px;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:12px 14px;font-size:14px;border-bottom:1px solid oklch(0.93 0.008 220);vertical-align:top}
+.r{text-align:right}.mut{color:var(--mut)}
+.b{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b.ok{background:oklch(0.95 0.02 220);color:oklch(0.35 0.03 230)}.b.low{background:var(--warn-bg);color:var(--warn)}.b.zero{background:var(--bad-bg);color:var(--bad)}
+.b.Entrada{background:var(--ok-bg);color:var(--ok)}.b.Saída{background:oklch(0.95 0.02 220);color:oklch(0.3 0.04 230)}.b.Estorno{background:var(--warn-bg);color:var(--warn)}.b.Ajuste{background:oklch(0.94 0.03 300);color:oklch(0.36 0.09 300)}
+.sm{height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--in);background:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.undone td{color:var(--mut);text-decoration:line-through}
+.two{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.two>section{flex:999 1 640px;min-width:0}
+aside{flex:1 1 260px;padding:18px;background:#fff;border:1px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.55}
+aside h2{margin:0;font-size:16px}aside p{margin:0}
+.sel{max-width:360px}
+</style>
+</head>
+<body>
+<header><b>Almoxarifado</b>
+<nav aria-label="Telas"><button data-t="saida">Registrar saída</button><button data-t="entrada">Registrar entrada</button><button data-t="estoque">Estoque</button><button data-t="historico">Histórico</button></nav></header>
+<main id="app"></main>
+
+<script id="dados" type="application/json">
+{
+  "itens": [
+    {"id":"luva","nome":"Luva nitrílica M","unidade":"caixa c/ 100","plural":"caixas","categoria":"EPI","minimo":10},
+    {"id":"papel","nome":"Papel A4 75g","unidade":"resma","plural":"resmas","categoria":"Escritório","minimo":20},
+    {"id":"fita","nome":"Fita adesiva transparente","unidade":"unidade","plural":"unidades","categoria":"Escritório","minimo":6},
+    {"id":"pilha","nome":"Pilha AA","unidade":"unidade","plural":"unidades","categoria":"Elétrica","minimo":12},
+    {"id":"led","nome":"Lâmpada LED 9W","unidade":"unidade","plural":"unidades","categoria":"Elétrica","minimo":10},
+    {"id":"deterg","nome":"Detergente neutro 5L","unidade":"galão","plural":"galões","categoria":"Limpeza","minimo":4},
+    {"id":"lixo","nome":"Saco de lixo 100L","unidade":"pacote c/ 10","plural":"pacotes","categoria":"Limpeza","minimo":8},
+    {"id":"caneta","nome":"Caneta esferográfica azul","unidade":"unidade","plural":"unidades","categoria":"Escritório","minimo":50}
+  ],
+  "pessoas": ["Marcos Lima","Ana Souza","Equipe Limpeza"],
+  "movimentos": [
+    {"id":1,"item":"luva","tipo":"Ajuste","qtd":14,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
+    {"id":2,"item":"luva","tipo":"Saída","qtd":-2,"quem":"Marcos Lima","motivo":"Limpeza do 2º andar","quando":"10/12 09:12"},
+    {"id":3,"item":"papel","tipo":"Ajuste","qtd":24,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
+    {"id":4,"item":"papel","tipo":"Ajuste","qtd":-1,"quem":"Contagem física","motivo":"Diferença encontrada na contagem","quando":"02/12 17:30"},
+    {"id":5,"item":"papel","tipo":"Saída","qtd":-3,"quem":"Equipe RH","motivo":"Impressão de contratos","quando":"05/12 14:05"},
+    {"id":6,"item":"papel","tipo":"Entrada","qtd":20,"quem":"NF [NÚMERO] · [FORNECEDOR]","motivo":"Compra mensal","quando":"08/12 10:20"},
+    {"id":7,"item":"papel","tipo":"Saída","qtd":-5,"quem":"Marcos Lima","motivo":"Material do RH","quando":"09/12 15:58","estornadoPor":8},
+    {"id":8,"item":"papel","tipo":"Estorno","qtd":5,"quem":"[OPERADOR]","motivo":"Estorno da saída de 09/12 15:58 (lançada em dobro)","quando":"09/12 16:40","estornoDe":7},
+    {"id":9,"item":"papel","tipo":"Saída","qtd":-2,"quem":"Ana Souza","motivo":"Impressão de ata","quando":"10/12 09:12"},
+    {"id":10,"item":"fita","tipo":"Ajuste","qtd":4,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
+    {"id":11,"item":"pilha","tipo":"Ajuste","qtd":0,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
+    {"id":12,"item":"led","tipo":"Ajuste","qtd":17,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
+    {"id":13,"item":"deterg","tipo":"Ajuste","qtd":3,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
+    {"id":14,"item":"lixo","tipo":"Ajuste","qtd":22,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
+    {"id":15,"item":"caneta","tipo":"Ajuste","qtd":140,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"}
+  ]
+}
+</script>
+
+<script>
+const D = JSON.parse(document.getElementById('dados').textContent);
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const item = (id) => D.itens.find((i) => i.id === id);
+const saldo = (id) => D.movimentos.filter((m) => m.item === id).reduce((a, m) => a + m.qtd, 0);
+const situacao = (i) => { const s = saldo(i.id); return s === 0 ? ['zero','Zerado'] : s < i.minimo ? ['low','Abaixo do mínimo'] : ['ok','Em dia']; };
+const agora = () => { const d = new Date(), p = (n) => String(n).padStart(2,'0'); return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes()); };
+let nextId = 100;
+
+const S = { tela:'saida', saida:{item:'luva',qtd:2,quem:'Marcos Lima',motivo:'',busca:'',ok:null},
+            entrada:{item:'fita',qtd:24,nf:'',forn:'',busca:'',ok:null},
+            estoque:{filtro:'todos',busca:''}, historico:{item:'papel'} };
+
+function matches(i, q){ q=q.trim().toLowerCase(); return !q || i.nome.toLowerCase().includes(q) || i.id.includes(q); }
+
+function pickList(key){
+  const st = S[key];
+  const lista = D.itens.filter((i) => matches(i, st.busca)).slice(0,4);
+  return lista.map((i) => `<button class="opt-btn" data-pick="${key}:${i.id}" aria-pressed="${i.id===st.item}"><span>${esc(i.nome)}<small>${esc(i.unidade)}</small></span><span class="mut"><b>Saldo ${saldo(i.id)}</b></span></button>`).join('') || '<p class="hint">Nenhum item encontrado.</p>';
+}
+
+function viewSaida(){
+  const st = S.saida, it = item(st.item), s = saldo(it.id), apos = s - st.qtd, over = st.qtd > s;
+  const baixo = !over && apos < it.minimo ? ` (abaixo do mínimo de ${it.minimo})` : '';
+  return `<div class="form"><h1>Registrar saída</h1>
+  <div class="f"><label for="busca">1. O que saiu?</label><input id="busca" type="search" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="saida.busca"><div class="list">${pickList('saida')}</div></div>
+  <div class="f"><span class="l">2. Quantas ${esc(it.plural)}?</span><div class="step"><button aria-label="Diminuir" data-qtd="saida:-1">−</button><output aria-live="polite">${st.qtd}</output><button aria-label="Aumentar" data-qtd="saida:1">+</button></div>
+  <span class="hint ${over?'err':''}">${over?`Saldo insuficiente: só há ${s} em estoque.`:`Saldo depois da saída: ${apos}${baixo}`}</span></div>
+  <div class="f"><label for="quem">3. Quem retirou?</label><input id="quem" value="${esc(st.quem)}" placeholder="Nome ou setor" data-in="saida.quem"><div class="chips">${D.pessoas.map((p)=>`<button class="chip" data-who="${esc(p)}" aria-pressed="${p===st.quem}">${esc(p)}</button>`).join('')}</div></div>
+  <div class="f"><label for="motivo">Para quê? <span class="opt">(opcional)</span></label><input id="motivo" value="${esc(st.motivo)}" placeholder="Ex.: manutenção do 2º andar" data-in="saida.motivo"></div>
+  ${st.ok?`<div class="toast"><span>${esc(st.ok.texto)}</span><button data-undo>Desfazer</button></div>`:''}
+  <button class="cta" data-go="saida" ${over||!st.quem.trim()?'disabled':''}>Registrar saída</button></div>`;
+}
+
+function viewEntrada(){
+  const st = S.entrada, it = item(st.item), s = saldo(it.id), apos = s + st.qtd;
+  return `<div class="form"><h1>Registrar entrada</h1>
+  <div class="f"><label for="busca">1. O que chegou?</label><input id="busca" type="search" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="entrada.busca"><div class="list">${pickList('entrada')}</div></div>
+  <div class="f"><span class="l">2. Quantas ${esc(it.plural)}?</span><div class="step"><button aria-label="Diminuir" data-qtd="entrada:-1">−</button><output aria-live="polite">${st.qtd}</output><button aria-label="Aumentar" data-qtd="entrada:1">+</button></div>
+  <span class="hint">Saldo depois da entrada: ${apos}${apos>=it.minimo?` (acima do mínimo de ${it.minimo})`:` (ainda abaixo do mínimo de ${it.minimo})`}</span></div>
+  <div class="f"><label for="nf">Nota fiscal ou documento <span class="opt">(opcional)</span></label><input id="nf" value="${esc(st.nf)}" placeholder="Número da NF" data-in="entrada.nf"></div>
+  <div class="f"><label for="forn">Fornecedor <span class="opt">(opcional, texto livre)</span></label><input id="forn" value="${esc(st.forn)}" placeholder="Nome do fornecedor" data-in="entrada.forn"></div>
+  <p class="hint">Data, hora e quem registrou ficam gravados automaticamente.</p>
+  ${st.ok?`<div class="toast"><span>${esc(st.ok.texto)}</span><button data-undo>Desfazer</button></div>`:''}
+  <button class="cta" data-go="entrada">Registrar entrada</button></div>`;
+}
+
+function viewEstoque(){
+  const st = S.estoque;
+  const todos = D.itens.map((i) => ({i, s:saldo(i.id), sit:situacao(i)}));
+  const rows = todos.filter((r) => matches(r.i, st.busca) && (st.filtro==='todos' || r.sit[0]!=='ok'));
+  const ultima = (id) => { const m = D.movimentos.filter((x)=>x.item===id && x.tipo==='Saída').pop(); return m ? m.quando : '—'; };
+  return `<h1>Estoque</h1>
+  <div class="cards"><div><span>Abaixo do mínimo</span><strong style="color:var(--warn)">${todos.filter((r)=>r.sit[0]==='low').length}</strong></div><div><span>Zerados</span><strong style="color:var(--bad)">${todos.filter((r)=>r.sit[0]==='zero').length}</strong></div><div><span>Última contagem física</span><strong>[DATA]</strong></div></div>
+  <div class="row"><input type="search" aria-label="Buscar item" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="estoque.busca" style="max-width:420px;height:44px"><div class="chips"><button class="chip" data-f="todos" aria-pressed="${st.filtro==='todos'}">Todos</button><button class="chip" data-f="repor" aria-pressed="${st.filtro==='repor'}">Precisam de reposição</button></div></div>
+  <div class="tw"><table><thead><tr><th>Item</th><th>Categoria</th><th class="r">Saldo</th><th class="r">Mínimo</th><th>Situação</th><th>Última saída</th></tr></thead><tbody>
+  ${rows.map((r)=>`<tr><td><b>${esc(r.i.nome)}</b> <span class="mut" style="font-size:12px">${esc(r.i.unidade)}</span></td><td class="mut">${esc(r.i.categoria)}</td><td class="r"><b>${r.s}</b></td><td class="r mut">${r.i.minimo}</td><td><span class="b ${r.sit[0]}">${r.sit[1]}</span></td><td class="mut">${ultima(r.i.id)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Nenhum item.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+function viewHistorico(){
+  const it = item(S.historico.item);
+  const movs = D.movimentos.filter((m) => m.item === it.id).slice().reverse();
+  let corrente = saldo(it.id);
+  const linhas = movs.map((m) => { const apos = corrente; corrente -= m.qtd; return {m, apos}; });
+  return `<div class="two"><section><div class="row" style="justify-content:space-between"><div><h1 style="margin:0">${esc(it.nome)} <span class="mut" style="font-size:14px;font-weight:400">${esc(it.unidade)} · ${esc(it.categoria)}</span></h1></div>
+  <div style="display:flex;gap:12px;align-items:center"><label for="sel" class="mut" style="font-size:13px">Item</label><select id="sel" class="sel" data-sel>${D.itens.map((i)=>`<option value="${i.id}" ${i.id===it.id?'selected':''}>${esc(i.nome)}</option>`).join('')}</select><span class="mut" style="white-space:nowrap">Saldo <b style="font-size:22px;color:var(--fg)">${saldo(it.id)}</b> · mín. ${it.minimo}</span></div></div>
+  <div class="tw"><table><thead><tr><th>Quando</th><th>Tipo</th><th class="r">Qtde</th><th>Quem / documento</th><th>Motivo</th><th class="r">Saldo após</th><th></th></tr></thead><tbody>
+  ${linhas.map(({m,apos})=>`<tr class="${m.estornadoPor?'undone':''}"><td style="white-space:nowrap">${m.quando}</td><td><span class="b ${m.tipo}">${m.tipo}</span></td><td class="r" style="white-space:nowrap"><b>${m.qtd>0?'+':m.qtd<0?'−':''}${Math.abs(m.qtd)}</b></td><td>${esc(m.quem)}</td><td class="mut">${esc(m.motivo)}</td><td class="r">${apos}</td><td class="r" style="white-space:nowrap">${m.estornadoPor?'<span class="mut" style="font-size:12px;text-decoration:none">Estornada</span>':(m.tipo==='Saída'||m.tipo==='Entrada')?`<button class="sm" data-rev="${m.id}">Estornar</button>`:''}</td></tr>`).join('')}
+  </tbody></table></div></section>
+  <aside><h2>Errou um lançamento?</h2><p>Nada é apagado nem editado. O estorno cria uma linha nova que desfaz a anterior, e as duas ficam no histórico com data e autor.</p><p>Assim o saldo sempre bate com a soma das movimentações, e dá para explicar qualquer diferença na contagem.</p><p class="mut">Teste: clique em “Estornar” numa saída ou entrada.</p></aside></div>`;
+}
+
+const VIEWS = { saida:viewSaida, entrada:viewEntrada, estoque:viewEstoque, historico:viewHistorico };
+
+function render(){
+  const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.in : null;
+  const pos = foco ? document.activeElement.selectionStart : 0;
+  $('#app').innerHTML = VIEWS[S.tela]();
+  document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.t === S.tela ? 'page' : 'false'));
+  if (foco){ const el = document.querySelector(`[data-in="${foco}"]`); if (el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} } }
+}
+
+function lancar(tipo, key){
+  const st = S[key], it = item(st.item), sinal = tipo==='Saída' ? -1 : 1;
+  const m = { id: nextId++, item: it.id, tipo, qtd: sinal*st.qtd, quando: agora(),
+    quem: tipo==='Saída' ? st.quem.trim() : ([st.nf && 'NF '+st.nf, st.forn].filter(Boolean).join(' · ') || 'Entrada sem documento'),
+    motivo: tipo==='Saída' ? (st.motivo || '—') : 'Recebimento' };
+  D.movimentos.push(m);
+  st.ok = { id: m.id, texto: `${tipo} registrada. Saldo agora: ${saldo(it.id)} ${it.plural}` };
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-t],[data-pick],[data-qtd],[data-who],[data-go],[data-undo],[data-f],[data-rev]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.t){ S.tela = d.t; }
+  else if (d.pick){ const [k,id] = d.pick.split(':'); S[k].item = id; S[k].qtd = 1; S[k].ok = null; }
+  else if (d.qtd){ const [k,n] = d.qtd.split(':'); S[k].qtd = Math.max(1, S[k].qtd + Number(n)); S[k].ok = null; }
+  else if (d.who){ S.saida.quem = d.who; S.saida.ok = null; }
+  else if (d.go){ lancar(d.go==='saida'?'Saída':'Entrada', d.go); }
+  else if (d.undo){ const st = S[S.tela]; D.movimentos = D.movimentos.filter((m) => m.id !== st.ok.id); st.ok = null; }
+  else if (d.f){ S.estoque.filtro = d.f; }
+  else if (d.rev){
+    const o = D.movimentos.find((m) => m.id === Number(d.rev));
+    const n = { id: nextId++, item:o.item, tipo:'Estorno', qtd:-o.qtd, quem:'[OPERADOR]', motivo:`Estorno de ${o.tipo.toLowerCase()} de ${o.quando}`, quando:agora(), estornoDe:o.id };
+    o.estornadoPor = n.id; D.movimentos.push(n);
+  }
+  render();
+});
+document.addEventListener('input', (e) => {
+  const k = e.target.dataset.in; if (!k) return;
+  const [a,b] = k.split('.'); S[a][b] = e.target.value; if (S[a].ok) S[a].ok = null; render();
+});
+document.addEventListener('change', (e) => { if (e.target.dataset.sel !== undefined){ S.historico.item = e.target.value; render(); } });
+render();
+</script>
+</body>
+</html>
