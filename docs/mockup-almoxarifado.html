@@ -55,11 +55,18 @@ td{padding:12px 14px;font-size:14px;border-bottom:1px solid oklch(0.93 0.008 220
 aside{flex:1 1 260px;padding:18px;background:#fff;border:1px solid var(--bd);border-radius:12px;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.55}
 aside h2{margin:0;font-size:16px}aside p{margin:0}
 .sel{max-width:360px}
+.steps{display:flex;gap:6px;margin:6px 0 0;padding:0;list-style:none}.steps li{flex:1;height:6px;border-radius:3px;background:var(--bd)}.steps li.on{background:var(--pri)}
+.link{background:none;border:0;padding:10px 0;color:var(--pri-d);font-weight:600;text-decoration:underline;cursor:pointer;font-size:inherit;text-align:left}
+.bar{display:flex;gap:12px}.bar .cta{flex:2}.sec{flex:1;height:56px;border-radius:12px;border:1px solid var(--in);background:#fff;font-size:16px;font-weight:600;cursor:pointer}
+textarea{width:100%;min-height:130px;padding:12px;font:13px ui-monospace,monospace;border:1px solid var(--in);border-radius:10px;background:#fff;color:var(--fg)}
+.wide{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.sum{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:6px 16px}.sum div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}.sum div:last-child{border:0}.sum span{color:var(--mut)}
+.back{margin-bottom:4px}
 </style>
 </head>
 <body>
 <header><b>Almoxarifado</b>
-<nav aria-label="Telas"><button data-t="saida">Registrar saída</button><button data-t="entrada">Registrar entrada</button><button data-t="estoque">Estoque</button><button data-t="historico">Histórico</button></nav></header>
+<nav aria-label="Telas"><button data-t="saida">Registrar saída</button><button data-t="entrada">Registrar entrada</button><button data-t="estoque">Estoque</button><button data-t="historico">Histórico geral</button></nav></header>
 <main id="app"></main>
 
 <script id="dados" type="application/json">
@@ -74,7 +81,7 @@ aside h2{margin:0;font-size:16px}aside p{margin:0}
     {"id":"lixo","nome":"Saco de lixo 100L","unidade":"pacote c/ 10","plural":"pacotes","categoria":"Limpeza","minimo":8},
     {"id":"caneta","nome":"Caneta esferográfica azul","unidade":"unidade","plural":"unidades","categoria":"Escritório","minimo":50}
   ],
-  "pessoas": ["Marcos Lima","Ana Souza","Equipe Limpeza"],
+  "usuarios": ["Adoniran","Adriana Costa","Ana Souza","Bruno Alves","Carla Mendes","Daniel Rocha","Equipe Limpeza","Marcos Lima","Marta Ribeiro","Paulo Nunes"],
   "movimentos": [
     {"id":1,"item":"luva","tipo":"Ajuste","qtd":14,"quem":"Importação da planilha","motivo":"Saldo inicial","quando":"01/12 08:00"},
     {"id":2,"item":"luva","tipo":"Saída","qtd":-2,"quem":"Marcos Lima","motivo":"Limpeza do 2º andar","quando":"10/12 09:12"},
@@ -99,50 +106,100 @@ aside h2{margin:0;font-size:16px}aside p{margin:0}
 const D = JSON.parse(document.getElementById('dados').textContent);
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const item = (id) => D.itens.find((i) => i.id === id);
 const saldo = (id) => D.movimentos.filter((m) => m.item === id).reduce((a, m) => a + m.qtd, 0);
 const situacao = (i) => { const s = saldo(i.id); return s === 0 ? ['zero','Zerado'] : s < i.minimo ? ['low','Abaixo do mínimo'] : ['ok','Em dia']; };
 const agora = () => { const d = new Date(), p = (n) => String(n).padStart(2,'0'); return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes()); };
 let nextId = 100;
+const novaSaida = () => ({passo:1,item:null,qtd:1,quem:'',buscaQuem:'',motivo:'',busca:'',ok:null});
+const S = { tela:'saida', aviso:'', saida:novaSaida(),
+  entrada:{modo:'lancar',item:'fita',qtd:24,nf:'',forn:'',busca:'',csv:'',ok:null},
+  estoque:{filtro:'todos',busca:''}, item:{id:'papel'}, geral:{tipo:'todos',item:'todos',busca:''} };
+const EXEMPLO = 'item;quantidade;nf;fornecedor\nPilha AA;48;[NÚMERO];[FORNECEDOR]\nLâmpada LED 9W;20;[NÚMERO];[FORNECEDOR]\nFita adesiva transparente;12;[NÚMERO];[FORNECEDOR]\nGrampeador 26/6;5;[NÚMERO];[FORNECEDOR]\nCaneta esferográfica azul;abc;[NÚMERO];[FORNECEDOR]';
 
-const S = { tela:'saida', saida:{item:'luva',qtd:2,quem:'Marcos Lima',motivo:'',busca:'',ok:null},
-            entrada:{item:'fita',qtd:24,nf:'',forn:'',busca:'',ok:null},
-            estoque:{filtro:'todos',busca:''}, historico:{item:'papel'} };
-
-function matches(i, q){ q=q.trim().toLowerCase(); return !q || i.nome.toLowerCase().includes(q) || i.id.includes(q); }
+const matches = (i, q) => { q = norm(q); return !q || norm(i.nome).includes(q) || i.id.includes(q); };
+function sugestoes(q){ q = norm(q); if(!q) return [];
+  return D.usuarios.filter((u) => { const n = norm(u); return n.startsWith(q) || n.split(' ').some((w) => w.startsWith(q)) || n.includes(' '+q); }).slice(0,5); }
 
 function pickList(key){
   const st = S[key];
-  const lista = D.itens.filter((i) => matches(i, st.busca)).slice(0,4);
-  return lista.map((i) => `<button class="opt-btn" data-pick="${key}:${i.id}" aria-pressed="${i.id===st.item}"><span>${esc(i.nome)}<small>${esc(i.unidade)}</small></span><span class="mut"><b>Saldo ${saldo(i.id)}</b></span></button>`).join('') || '<p class="hint">Nenhum item encontrado.</p>';
+  return D.itens.filter((i) => matches(i, st.busca)).slice(0,5).map((i) => `<button class="opt-btn" data-pick="${key}:${i.id}" aria-pressed="${i.id===st.item}"><span>${esc(i.nome)}<small>${esc(i.unidade)}</small></span><b class="mut">Saldo ${saldo(i.id)}</b></button>`).join('') || '<p class="hint">Nenhum item encontrado.</p>';
 }
 
+/* ---------- SAÍDA (wizard) ---------- */
 function viewSaida(){
-  const st = S.saida, it = item(st.item), s = saldo(it.id), apos = s - st.qtd, over = st.qtd > s;
-  const baixo = !over && apos < it.minimo ? ` (abaixo do mínimo de ${it.minimo})` : '';
-  return `<div class="form"><h1>Registrar saída</h1>
-  <div class="f"><label for="busca">1. O que saiu?</label><input id="busca" type="search" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="saida.busca"><div class="list">${pickList('saida')}</div></div>
-  <div class="f"><span class="l">2. Quantas ${esc(it.plural)}?</span><div class="step"><button aria-label="Diminuir" data-qtd="saida:-1">−</button><output aria-live="polite">${st.qtd}</output><button aria-label="Aumentar" data-qtd="saida:1">+</button></div>
-  <span class="hint ${over?'err':''}">${over?`Saldo insuficiente: só há ${s} em estoque.`:`Saldo depois da saída: ${apos}${baixo}`}</span></div>
-  <div class="f"><label for="quem">3. Quem retirou?</label><input id="quem" value="${esc(st.quem)}" placeholder="Nome ou setor" data-in="saida.quem"><div class="chips">${D.pessoas.map((p)=>`<button class="chip" data-who="${esc(p)}" aria-pressed="${p===st.quem}">${esc(p)}</button>`).join('')}</div></div>
-  <div class="f"><label for="motivo">Para quê? <span class="opt">(opcional)</span></label><input id="motivo" value="${esc(st.motivo)}" placeholder="Ex.: manutenção do 2º andar" data-in="saida.motivo"></div>
-  ${st.ok?`<div class="toast"><span>${esc(st.ok.texto)}</span><button data-undo>Desfazer</button></div>`:''}
-  <button class="cta" data-go="saida" ${over||!st.quem.trim()?'disabled':''}>Registrar saída</button></div>`;
+  const st = S.saida;
+  if (st.ok) return `<div class="form"><h1>Saída registrada</h1><div class="toast"><span>${esc(st.ok.texto)}</span><button data-undo>Desfazer</button></div><button class="cta" data-nova>Registrar outra saída</button></div>`;
+  const it = st.item ? item(st.item) : null, s = it ? saldo(it.id) : 0, over = it && st.qtd > s;
+  let corpo = '', podeAvancar = false;
+  if (st.passo === 1){
+    podeAvancar = !!it;
+    corpo = `<div class="f"><label for="busca">O que saiu?</label><input id="busca" type="search" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="saida.busca"><div class="list">${pickList('saida')}</div></div>`;
+  } else if (st.passo === 2){
+    podeAvancar = !over;
+    const apos = s - st.qtd, baixo = !over && apos < it.minimo ? ` (abaixo do mínimo de ${it.minimo})` : '';
+    corpo = `<div class="f"><span class="l">Quantas ${esc(it.plural)} de “${esc(it.nome)}”?</span><div class="step"><button aria-label="Diminuir" data-qtd="saida:-1">−</button><output aria-live="polite">${st.qtd}</output><button aria-label="Aumentar" data-qtd="saida:1">+</button></div><span class="hint ${over?'err':''}">${over?`Saldo insuficiente: só há ${s} em estoque.`:`Saldo depois da saída: ${apos}${baixo}`}</span></div>`;
+  } else if (st.passo === 3){
+    podeAvancar = !!st.quem;
+    const sug = st.quem ? [] : sugestoes(st.buscaQuem);
+    corpo = `<div class="f"><label for="quem">Quem retirou?</label><input id="quem" autocomplete="off" value="${esc(st.buscaQuem)}" placeholder="Comece a digitar o nome…" data-in="saida.buscaQuem">
+      ${st.quem?`<span class="hint" style="color:var(--ok)">✓ ${esc(st.quem)}</span>`:''}
+      <div class="list">${sug.map((u)=>`<button class="opt-btn" data-user="${esc(u)}" style="min-height:52px"><span>${esc(u)}</span></button>`).join('')}</div>
+      ${!st.quem && st.buscaQuem.trim() && !sug.length ? '<span class="hint err">Ninguém com esse nome. Só usuários cadastrados no site podem retirar.</span>' : ''}</div>
+      <div class="f"><label for="motivo">Para quê? <span class="opt">(opcional)</span></label><input id="motivo" value="${esc(st.motivo)}" placeholder="Ex.: manutenção do 2º andar" data-in="saida.motivo"></div>`;
+  } else {
+    corpo = `<div class="sum"><div><span>Item</span><b>${esc(it.nome)}</b></div><div><span>Quantidade</span><b>${st.qtd} ${esc(it.plural)}</b></div><div><span>Retirado por</span><b>${esc(st.quem)}</b></div><div><span>Motivo</span><b>${esc(st.motivo||'—')}</b></div><div><span>Saldo depois</span><b>${s-st.qtd}</b></div></div>`;
+  }
+  const bar = `<div class="bar">${st.passo>1?'<button class="sec" data-passo="-1">Voltar</button>':''}${st.passo<4?`<button class="cta" data-passo="1" ${podeAvancar?'':'disabled'}>Continuar</button>`:'<button class="cta" data-go="saida">Registrar saída</button>'}</div>`;
+  return `<div class="form"><div><h1 style="margin-bottom:6px">Registrar saída</h1><span class="hint">Passo ${st.passo} de 4</span><ol class="steps">${[1,2,3,4].map((n)=>`<li class="${n<=st.passo?'on':''}"></li>`).join('')}</ol></div>${corpo}${bar}</div>`;
+}
+
+/* ---------- ENTRADA (simples + importação) ---------- */
+function parseCsv(txt){
+  const linhas = txt.split(/\r?\n/).filter((l) => l.trim()); if (!linhas.length) return [];
+  const d = (linhas[0].match(/;/g)||[]).length >= (linhas[0].match(/,/g)||[]).length ? ';' : ',';
+  const cel = (l) => l.split(d).map((c) => c.trim().replace(/^"|"$/g,''));
+  const cab = cel(linhas[0]).map(norm), temCab = cab.includes('item') || cab.includes('quantidade');
+  const col = (n, def) => temCab ? cab.indexOf(n) : def;
+  const ci = col('item',0), cq = col('quantidade',1), cn = col('nf',2), cf = col('fornecedor',3);
+  return (temCab ? linhas.slice(1) : linhas).map((l, k) => {
+    const c = cel(l), t = c[ci] || '', q = Number((c[cq]||'').replace(',','.'));
+    const exato = D.itens.find((i) => i.id === norm(t) || norm(i.nome) === norm(t));
+    const parcial = D.itens.filter((i) => norm(t) && norm(i.nome).includes(norm(t)));
+    const it = exato || (parcial.length === 1 ? parcial[0] : null);
+    const erro = !it ? 'Item não encontrado' : !(Number.isInteger(q) && q > 0) ? 'Quantidade inválida' : '';
+    return { n:k+1, txt:t, it, qtd:q, nf:c[cn]||'', forn:c[cf]||'', erro };
+  });
 }
 
 function viewEntrada(){
-  const st = S.entrada, it = item(st.item), s = saldo(it.id), apos = s + st.qtd;
-  return `<div class="form"><h1>Registrar entrada</h1>
+  const st = S.entrada;
+  const abas = `<div class="chips"><button class="chip" data-modo="lancar" aria-pressed="${st.modo==='lancar'}">Lançar entrada</button><button class="chip" data-modo="importar" aria-pressed="${st.modo==='importar'}">Importar planilha (CSV)</button></div>`;
+  const toast = st.ok ? `<div class="toast"><span>${esc(st.ok.texto)}</span><button data-undo>Desfazer</button></div>` : '';
+  if (st.modo === 'importar'){
+    const rows = parseCsv(st.csv), validas = rows.filter((r) => !r.erro).length;
+    return `<div class="wide"><h1 style="margin:0">Registrar entrada</h1>${abas}
+    <div class="f"><span class="l">1. Envie o arquivo ou cole o conteúdo</span>
+      <input type="file" accept=".csv,.txt,text/csv" data-file aria-label="Arquivo CSV" style="height:auto;padding:10px">
+      <textarea data-in="entrada.csv" aria-label="Conteúdo CSV" placeholder="item;quantidade;nf;fornecedor">${esc(st.csv)}</textarea>
+      <div class="row" style="margin:0"><button class="sm" data-exemplo>Carregar exemplo</button><span class="hint">Colunas: item (nome ou código); quantidade; nf e fornecedor são opcionais. No Excel: Salvar como → CSV.</span></div></div>
+    ${rows.length?`<div class="f"><span class="l">2. Confira antes de importar</span><div class="tw"><table style="min-width:560px"><thead><tr><th>#</th><th>Item</th><th class="r">Qtde</th><th>NF · Fornecedor</th><th>Situação</th></tr></thead><tbody>${rows.map((r)=>`<tr><td class="mut">${r.n}</td><td>${esc(r.it?r.it.nome:r.txt||'—')}</td><td class="r">${Number.isFinite(r.qtd)&&r.qtd?r.qtd:'—'}</td><td class="mut">${esc([r.nf,r.forn].filter(Boolean).join(' · ')||'—')}</td><td>${r.erro?`<span class="b zero">${r.erro}</span>`:'<span class="b Entrada">OK</span>'}</td></tr>`).join('')}</tbody></table></div><span class="hint">Linhas com problema são ignoradas.</span></div>`:''}
+    ${toast}
+    <button class="cta" data-imp ${validas?'':'disabled'}>${validas?`Importar ${validas} ${validas===1?'linha':'linhas'}`:'Importar'}</button></div>`;
+  }
+  const it = item(st.item), apos = saldo(it.id) + st.qtd;
+  return `<div class="form"><h1>Registrar entrada</h1>${abas}
   <div class="f"><label for="busca">1. O que chegou?</label><input id="busca" type="search" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="entrada.busca"><div class="list">${pickList('entrada')}</div></div>
   <div class="f"><span class="l">2. Quantas ${esc(it.plural)}?</span><div class="step"><button aria-label="Diminuir" data-qtd="entrada:-1">−</button><output aria-live="polite">${st.qtd}</output><button aria-label="Aumentar" data-qtd="entrada:1">+</button></div>
   <span class="hint">Saldo depois da entrada: ${apos}${apos>=it.minimo?` (acima do mínimo de ${it.minimo})`:` (ainda abaixo do mínimo de ${it.minimo})`}</span></div>
   <div class="f"><label for="nf">Nota fiscal ou documento <span class="opt">(opcional)</span></label><input id="nf" value="${esc(st.nf)}" placeholder="Número da NF" data-in="entrada.nf"></div>
   <div class="f"><label for="forn">Fornecedor <span class="opt">(opcional, texto livre)</span></label><input id="forn" value="${esc(st.forn)}" placeholder="Nome do fornecedor" data-in="entrada.forn"></div>
-  <p class="hint">Data, hora e quem registrou ficam gravados automaticamente.</p>
-  ${st.ok?`<div class="toast"><span>${esc(st.ok.texto)}</span><button data-undo>Desfazer</button></div>`:''}
+  <p class="hint">Data, hora e quem registrou ficam gravados automaticamente.</p>${toast}
   <button class="cta" data-go="entrada">Registrar entrada</button></div>`;
 }
 
+/* ---------- ESTOQUE ---------- */
 function viewEstoque(){
   const st = S.estoque;
   const todos = D.itens.map((i) => ({i, s:saldo(i.id), sit:situacao(i)}));
@@ -152,65 +209,101 @@ function viewEstoque(){
   <div class="cards"><div><span>Abaixo do mínimo</span><strong style="color:var(--warn)">${todos.filter((r)=>r.sit[0]==='low').length}</strong></div><div><span>Zerados</span><strong style="color:var(--bad)">${todos.filter((r)=>r.sit[0]==='zero').length}</strong></div><div><span>Última contagem física</span><strong>[DATA]</strong></div></div>
   <div class="row"><input type="search" aria-label="Buscar item" placeholder="Buscar item ou código" value="${esc(st.busca)}" data-in="estoque.busca" style="max-width:420px;height:44px"><div class="chips"><button class="chip" data-f="todos" aria-pressed="${st.filtro==='todos'}">Todos</button><button class="chip" data-f="repor" aria-pressed="${st.filtro==='repor'}">Precisam de reposição</button></div></div>
   <div class="tw"><table><thead><tr><th>Item</th><th>Categoria</th><th class="r">Saldo</th><th class="r">Mínimo</th><th>Situação</th><th>Última saída</th></tr></thead><tbody>
-  ${rows.map((r)=>`<tr><td><b>${esc(r.i.nome)}</b> <span class="mut" style="font-size:12px">${esc(r.i.unidade)}</span></td><td class="mut">${esc(r.i.categoria)}</td><td class="r"><b>${r.s}</b></td><td class="r mut">${r.i.minimo}</td><td><span class="b ${r.sit[0]}">${r.sit[1]}</span></td><td class="mut">${ultima(r.i.id)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Nenhum item.</td></tr>'}
+  ${rows.map((r)=>`<tr><td><button class="link" data-open="${r.i.id}" title="Ver histórico do item">${esc(r.i.nome)}</button> <span class="mut" style="font-size:12px">${esc(r.i.unidade)}</span></td><td class="mut">${esc(r.i.categoria)}</td><td class="r"><b>${r.s}</b></td><td class="r mut">${r.i.minimo}</td><td><span class="b ${r.sit[0]}">${r.sit[1]}</span></td><td class="mut">${ultima(r.i.id)}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Nenhum item.</td></tr>'}
   </tbody></table></div>`;
 }
 
-function viewHistorico(){
-  const it = item(S.historico.item);
-  const movs = D.movimentos.filter((m) => m.item === it.id).slice().reverse();
+/* ---------- HISTÓRICO: do item e geral ---------- */
+const sinal = (q) => (q>0?'+':q<0?'−':'') + Math.abs(q);
+const podeEstornar = (m) => (m.tipo==='Saída'||m.tipo==='Entrada') && !m.estornadoPor;
+const aviso = () => S.aviso ? `<div class="toast" style="background:var(--warn-bg);color:var(--warn);margin-bottom:12px"><span>${esc(S.aviso)}</span></div>` : '';
+
+function viewItem(){
+  const it = item(S.item.id);
   let corrente = saldo(it.id);
-  const linhas = movs.map((m) => { const apos = corrente; corrente -= m.qtd; return {m, apos}; });
-  return `<div class="two"><section><div class="row" style="justify-content:space-between"><div><h1 style="margin:0">${esc(it.nome)} <span class="mut" style="font-size:14px;font-weight:400">${esc(it.unidade)} · ${esc(it.categoria)}</span></h1></div>
-  <div style="display:flex;gap:12px;align-items:center"><label for="sel" class="mut" style="font-size:13px">Item</label><select id="sel" class="sel" data-sel>${D.itens.map((i)=>`<option value="${i.id}" ${i.id===it.id?'selected':''}>${esc(i.nome)}</option>`).join('')}</select><span class="mut" style="white-space:nowrap">Saldo <b style="font-size:22px;color:var(--fg)">${saldo(it.id)}</b> · mín. ${it.minimo}</span></div></div>
+  const linhas = D.movimentos.filter((m) => m.item === it.id).slice().reverse().map((m) => { const apos = corrente; corrente -= m.qtd; return {m, apos}; });
+  return `<button class="link back" data-t="estoque">← Voltar ao estoque</button><div class="two"><section>
+  <div class="row" style="justify-content:space-between"><h1 style="margin:0">${esc(it.nome)} <span class="mut" style="font-size:14px;font-weight:400">${esc(it.unidade)} · ${esc(it.categoria)}</span></h1><span class="mut">Saldo <b style="font-size:22px;color:var(--fg)">${saldo(it.id)}</b> · mín. ${it.minimo} · <span class="b ${situacao(it)[0]}">${situacao(it)[1]}</span></span></div>${aviso()}
   <div class="tw"><table><thead><tr><th>Quando</th><th>Tipo</th><th class="r">Qtde</th><th>Quem / documento</th><th>Motivo</th><th class="r">Saldo após</th><th></th></tr></thead><tbody>
-  ${linhas.map(({m,apos})=>`<tr class="${m.estornadoPor?'undone':''}"><td style="white-space:nowrap">${m.quando}</td><td><span class="b ${m.tipo}">${m.tipo}</span></td><td class="r" style="white-space:nowrap"><b>${m.qtd>0?'+':m.qtd<0?'−':''}${Math.abs(m.qtd)}</b></td><td>${esc(m.quem)}</td><td class="mut">${esc(m.motivo)}</td><td class="r">${apos}</td><td class="r" style="white-space:nowrap">${m.estornadoPor?'<span class="mut" style="font-size:12px;text-decoration:none">Estornada</span>':(m.tipo==='Saída'||m.tipo==='Entrada')?`<button class="sm" data-rev="${m.id}">Estornar</button>`:''}</td></tr>`).join('')}
+  ${linhas.map(({m,apos})=>`<tr class="${m.estornadoPor?'undone':''}"><td style="white-space:nowrap">${m.quando}</td><td><span class="b ${m.tipo}">${m.tipo}</span></td><td class="r" style="white-space:nowrap"><b>${sinal(m.qtd)}</b></td><td>${esc(m.quem)}</td><td class="mut">${esc(m.motivo)}</td><td class="r">${apos}</td><td class="r" style="white-space:nowrap">${m.estornadoPor?'<span class="mut" style="font-size:12px">Estornada</span>':podeEstornar(m)?`<button class="sm" data-rev="${m.id}">Estornar</button>`:''}</td></tr>`).join('')}
   </tbody></table></div></section>
-  <aside><h2>Errou um lançamento?</h2><p>Nada é apagado nem editado. O estorno cria uma linha nova que desfaz a anterior, e as duas ficam no histórico com data e autor.</p><p>Assim o saldo sempre bate com a soma das movimentações, e dá para explicar qualquer diferença na contagem.</p><p class="mut">Teste: clique em “Estornar” numa saída ou entrada.</p></aside></div>`;
+  <aside><h2>Errou um lançamento?</h2><p>Nada é apagado nem editado. O estorno cria uma linha nova que desfaz a anterior, e as duas ficam no histórico com data e autor.</p><p>Assim o saldo sempre bate com a soma das movimentações.</p></aside></div>`;
 }
 
-const VIEWS = { saida:viewSaida, entrada:viewEntrada, estoque:viewEstoque, historico:viewHistorico };
+function viewGeral(){
+  const g = S.geral, q = norm(g.busca);
+  const rows = D.movimentos.slice().reverse().filter((m) => (g.tipo==='todos'||m.tipo===g.tipo) && (g.item==='todos'||m.item===g.item) && (!q || norm(m.quem+' '+m.motivo+' '+item(m.item).nome).includes(q)));
+  return `<h1>Histórico geral</h1>
+  <div class="row"><input type="search" aria-label="Buscar" placeholder="Buscar por pessoa, motivo ou item" value="${esc(g.busca)}" data-in="geral.busca" style="max-width:360px;height:44px">
+  <select aria-label="Tipo" data-sel="tipo" style="width:auto;height:44px">${['todos','Saída','Entrada','Estorno','Ajuste'].map((t)=>`<option value="${t}" ${g.tipo===t?'selected':''}>${t==='todos'?'Todos os tipos':t}</option>`).join('')}</select>
+  <select aria-label="Item" data-sel="item" style="width:auto;height:44px;max-width:260px"><option value="todos">Todos os itens</option>${D.itens.map((i)=>`<option value="${i.id}" ${g.item===i.id?'selected':''}>${esc(i.nome)}</option>`).join('')}</select>
+  <span class="mut">${rows.length} ${rows.length===1?'movimentação':'movimentações'}</span></div>${aviso()}
+  <div class="tw"><table><thead><tr><th>Quando</th><th>Item</th><th>Tipo</th><th class="r">Qtde</th><th>Quem / documento</th><th>Motivo</th><th></th></tr></thead><tbody>
+  ${rows.map((m)=>`<tr class="${m.estornadoPor?'undone':''}"><td style="white-space:nowrap">${m.quando}</td><td><button class="link" data-open="${m.item}">${esc(item(m.item).nome)}</button></td><td><span class="b ${m.tipo}">${m.tipo}</span></td><td class="r" style="white-space:nowrap"><b>${sinal(m.qtd)}</b></td><td>${esc(m.quem)}</td><td class="mut">${esc(m.motivo)}</td><td class="r" style="white-space:nowrap">${m.estornadoPor?'<span class="mut" style="font-size:12px">Estornada</span>':podeEstornar(m)?`<button class="sm" data-rev="${m.id}">Estornar</button>`:''}</td></tr>`).join('') || '<tr><td colspan="7" class="mut">Nenhuma movimentação.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+const VIEWS = { saida:viewSaida, entrada:viewEntrada, estoque:viewEstoque, item:viewItem, historico:viewGeral };
 
 function render(){
-  const foco = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.in : null;
-  const pos = foco ? document.activeElement.selectionStart : 0;
+  const a = document.activeElement, foco = a && a.dataset ? a.dataset.in : null, pos = foco && a.selectionStart != null ? a.selectionStart : 0;
   $('#app').innerHTML = VIEWS[S.tela]();
-  document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.t === S.tela ? 'page' : 'false'));
+  const nav = S.tela === 'item' ? 'estoque' : S.tela;
+  document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.t === nav ? 'page' : 'false'));
   if (foco){ const el = document.querySelector(`[data-in="${foco}"]`); if (el){ el.focus(); try{ el.setSelectionRange(pos,pos); }catch(e){} } }
 }
 
-function lancar(tipo, key){
-  const st = S[key], it = item(st.item), sinal = tipo==='Saída' ? -1 : 1;
-  const m = { id: nextId++, item: it.id, tipo, qtd: sinal*st.qtd, quando: agora(),
-    quem: tipo==='Saída' ? st.quem.trim() : ([st.nf && 'NF '+st.nf, st.forn].filter(Boolean).join(' · ') || 'Entrada sem documento'),
-    motivo: tipo==='Saída' ? (st.motivo || '—') : 'Recebimento' };
-  D.movimentos.push(m);
-  st.ok = { id: m.id, texto: `${tipo} registrada. Saldo agora: ${saldo(it.id)} ${it.plural}` };
-}
+function push(it, tipo, qtd, quem, motivo){ const m = {id:nextId++, item:it.id, tipo, qtd, quem, motivo, quando:agora()}; D.movimentos.push(m); return m.id; }
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-t],[data-pick],[data-qtd],[data-who],[data-go],[data-undo],[data-f],[data-rev]');
+  const t = e.target.closest('[data-t],[data-pick],[data-qtd],[data-user],[data-passo],[data-go],[data-undo],[data-nova],[data-f],[data-rev],[data-open],[data-modo],[data-exemplo],[data-imp]');
   if (!t) return;
   const d = t.dataset;
-  if (d.t){ S.tela = d.t; }
-  else if (d.pick){ const [k,id] = d.pick.split(':'); S[k].item = id; S[k].qtd = 1; S[k].ok = null; }
+  if (d.t){ S.tela = d.t; S.aviso = ''; }
+  else if (d.open){ S.item.id = d.open; S.tela = 'item'; S.aviso = ''; }
+  else if (d.pick){ const [k,id] = d.pick.split(':'); S[k].item = id; S[k].qtd = 1; S[k].ok = null; if (k==='saida') S.saida.passo = 2; }
   else if (d.qtd){ const [k,n] = d.qtd.split(':'); S[k].qtd = Math.max(1, S[k].qtd + Number(n)); S[k].ok = null; }
-  else if (d.who){ S.saida.quem = d.who; S.saida.ok = null; }
-  else if (d.go){ lancar(d.go==='saida'?'Saída':'Entrada', d.go); }
-  else if (d.undo){ const st = S[S.tela]; D.movimentos = D.movimentos.filter((m) => m.id !== st.ok.id); st.ok = null; }
+  else if (d.user){ S.saida.quem = d.user; S.saida.buscaQuem = d.user; }
+  else if (d.passo){ S.saida.passo = Math.min(4, Math.max(1, S.saida.passo + Number(d.passo))); }
+  else if (d.nova !== undefined){ S.saida = novaSaida(); }
+  else if (d.modo){ S.entrada.modo = d.modo; S.entrada.ok = null; }
+  else if (d.exemplo !== undefined){ S.entrada.csv = EXEMPLO; S.entrada.ok = null; }
+  else if (d.imp !== undefined){
+    const ok = parseCsv(S.entrada.csv).filter((r) => !r.erro);
+    const ids = ok.map((r) => push(r.it, 'Entrada', r.qtd, [r.nf && 'NF '+r.nf, r.forn].filter(Boolean).join(' · ') || 'Entrada sem documento', 'Importação de planilha'));
+    S.entrada.ok = { ids, texto: `${ids.length} ${ids.length===1?'entrada importada':'entradas importadas'}.` }; S.entrada.csv = '';
+  }
+  else if (d.go === 'saida'){
+    const st = S.saida, it = item(st.item), id = push(it, 'Saída', -st.qtd, st.quem, st.motivo || '—');
+    st.ok = { ids:[id], texto:`${st.qtd} ${it.plural} de ${it.nome} para ${st.quem}. Saldo agora: ${saldo(it.id)}.` };
+  }
+  else if (d.go === 'entrada'){
+    const st = S.entrada, it = item(st.item), id = push(it, 'Entrada', st.qtd, [st.nf && 'NF '+st.nf, st.forn].filter(Boolean).join(' · ') || 'Entrada sem documento', 'Recebimento');
+    st.ok = { ids:[id], texto:`Entrada registrada. Saldo agora: ${saldo(it.id)} ${it.plural}` };
+  }
+  else if (d.undo !== undefined){
+    const st = S[S.tela]; D.movimentos = D.movimentos.filter((m) => !st.ok.ids.includes(m.id)); st.ok = null;
+    if (S.tela === 'saida') S.saida = novaSaida();
+  }
   else if (d.f){ S.estoque.filtro = d.f; }
   else if (d.rev){
     const o = D.movimentos.find((m) => m.id === Number(d.rev));
-    const n = { id: nextId++, item:o.item, tipo:'Estorno', qtd:-o.qtd, quem:'[OPERADOR]', motivo:`Estorno de ${o.tipo.toLowerCase()} de ${o.quando}`, quando:agora(), estornoDe:o.id };
-    o.estornadoPor = n.id; D.movimentos.push(n);
+    if (saldo(o.item) - o.qtd < 0){ S.aviso = `Não dá para estornar: o saldo de ${item(o.item).nome} ficaria negativo.`; }
+    else { S.aviso = ''; const id = push(item(o.item), 'Estorno', -o.qtd, '[OPERADOR]', `Estorno de ${o.tipo.toLowerCase()} de ${o.quando}`); o.estornadoPor = id; D.movimentos.find((m)=>m.id===id).estornoDe = o.id; }
   }
   render();
 });
 document.addEventListener('input', (e) => {
   const k = e.target.dataset.in; if (!k) return;
-  const [a,b] = k.split('.'); S[a][b] = e.target.value; if (S[a].ok) S[a].ok = null; render();
+  const [a,b] = k.split('.'); S[a][b] = e.target.value;
+  if (k === 'saida.buscaQuem') S.saida.quem = '';
+  render();
 });
-document.addEventListener('change', (e) => { if (e.target.dataset.sel !== undefined){ S.historico.item = e.target.value; render(); } });
+document.addEventListener('change', (e) => {
+  const d = e.target.dataset;
+  if (d.sel){ S.geral[d.sel] = e.target.value; render(); }
+  else if (d.file !== undefined && e.target.files[0]){ const r = new FileReader(); r.onload = () => { S.entrada.csv = String(r.result); S.entrada.ok = null; render(); }; r.readAsText(e.target.files[0]); }
+});
 render();
 </script>
 </body>
