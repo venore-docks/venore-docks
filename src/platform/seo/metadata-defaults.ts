@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { BREADCRUMB_PATHNAME_HEADER } from "@/platform/breadcrumbs/pathname-header";
 import { getBrandConfig } from "@/platform/brand/get-brand-config";
 import { getAdminPageData } from "@/platform/admin-shell/get-admin-page-data";
 import { resolveInstallableAppHead } from "@/platform/installable-apps/app-head";
@@ -10,14 +12,20 @@ import { getSiteOrigin } from "./site-origin";
 // imagem padrão de Open Graph do tema/config e o noindex do modo manutenção (quem não é admin vê
 // o aviso com status 200 — sem noindex, o aviso entraria no índice no lugar do conteúdo).
 export async function resolveThemeMetadataDefaults(): Promise<Metadata> {
-  const [{ siteName, footerDescription, faviconUrl }, origin, ogImages, maintenance, appHead] = await Promise.all([
+  const [{ siteName, footerDescription, faviconUrl, pwaIconUrl }, origin, ogImages, maintenance, appHead, pathname] = await Promise.all([
     getBrandConfig(),
     getSiteOrigin(),
     resolveDefaultOgImage(),
     getAdminPageData().then((gate) => resolveMaintenance(gate)),
     resolveInstallableAppHead(),
+    headers().then((list) => list.get(BREADCRUMB_PATHNAME_HEADER) ?? "/"),
   ]);
   const { appleIcon, ...installable } = appHead;
+  // Favicon absoluto: alguns leitores de link (Teams, Outlook) não resolvem caminho relativo.
+  const icon = toAbsoluteUrl(faviconUrl, origin);
+  // Sem imagem de compartilhamento configurada, o ícone do app (quadrado) ainda dá uma prévia com
+  // a marca, em vez de um cartão sem imagem.
+  const images = ogImages ?? (pwaIconUrl ? [{ url: toAbsoluteUrl(pwaIconUrl, origin) }] : undefined);
 
   return {
     // Base das URLs relativas de canonical/og:image (SITE_URL ou o host da requisição).
@@ -34,12 +42,30 @@ export async function resolveThemeMetadataDefaults(): Promise<Metadata> {
     // Sem arquivo-convenção src/app/favicon.ico: o ícone vem SÓ daqui, então o que o admin
     // escolher em /admin/settings/brand (ou o fallback /brand/favicon.ico) é o que o site usa.
     icons: {
-      icon: faviconUrl,
-      shortcut: faviconUrl,
+      icon,
+      shortcut: icon,
       // Ícone da tela inicial do iOS: o do app da página; fora de app, o padrão do core.
       apple: appleIcon ?? "/icons/apple-touch-icon.png",
     },
-    ...(ogImages ? { openGraph: { siteName, images: ogImages } } : {}),
+    // Prévia de link (Teams, WhatsApp, Outlook): o Next não copia title/description para og:*, e o
+    // leitor acessa sem sessão — por isso vale em toda página, login incluído (quem redireciona
+    // para o login entrega estas tags). Página com openGraph próprio (CMS) substitui o bloco inteiro.
+    openGraph: {
+      type: "website",
+      siteName,
+      title: siteName,
+      description: footerDescription,
+      url: pathname,
+      ...(images ? { images } : {}),
+    },
     ...(maintenance ? { robots: { index: false, follow: false } } : {}),
   };
+}
+
+function toAbsoluteUrl(url: string, origin: string): string {
+  try {
+    return new URL(url, origin).toString();
+  } catch {
+    return url;
+  }
 }
