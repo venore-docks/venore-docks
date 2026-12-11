@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.22/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.22",
+  "version": "1.0.1",
+  "id": "3ca64bef-827c-46e0-bf39-21bf0366c4c5",
+  "developer": {
+    "name": "FEM",
+    "websiteUrl": "https://colaborador.fem.edu.br/",
+    "privacyUrl": "https://colaborador.fem.edu.br/",
+    "termsOfUseUrl": "https://colaborador.fem.edu.br/"
+  },
+  "name": {
+    "short": "Portal do Colaborador",
+    "full": "Portal do Colaborador FEM"
+  },
+  "description": {
+    "short": "Portal do Colaborador FEM dentro do Microsoft Teams.",
+    "full": "Acesse os serviços e funcionalidades do Portal do Colaborador diretamente pelo Microsoft Teams."
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#126C82",
+  "staticTabs": [
+    {
+      "entityId": "portal-colaborador",
+      "name": "Portal do Colaborador",
+      "contentUrl": "https://colaborador.fem.edu.br/",
+      "websiteUrl": "https://colaborador.fem.edu.br/",
+      "scopes": ["personal"]
+    }
+  ],
+  "validDomains": ["colaborador.fem.edu.br"],
+  "webApplicationInfo": {
+    "id": "9d8c556a-45d1-4c4e-8399-0af246a96be7",
+    "resource": "api://colaborador.fem.edu.br/9d8c556a-45d1-4c4e-8399-0af246a96be7"
+  }
+}

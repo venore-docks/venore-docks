@@ -10,7 +10,9 @@ import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id";
 import { findUserByEmailHandler as findUserByEmail } from "./features/identity/find-user-by-email/handler";
 import { burnPasswordVerificationTime, verifyPasswordHash } from "./features/identity/password-hashing";
 import { rehashPasswordHandler as rehashPassword } from "./features/identity/rehash-password/handler";
-import { BLOCKED_ACCOUNT_CODES, BlockedAccountError, MFA_LOGIN_CODES } from "./contracts/login-errors";
+import { BLOCKED_ACCOUNT_CODES, BlockedAccountError, isBlockedAccountCode, MFA_LOGIN_CODES } from "./contracts/login-errors";
+import { isTeamsSsoAvailable } from "./features/session/verify-teams-sso-token/config";
+import { verifyTeamsSsoTokenHandler as verifyTeamsSsoToken } from "./features/session/verify-teams-sso-token/handler";
 import { isMfaEnabled, verifyMfaCode } from "./features/mfa/verify-mfa-login/service";
 import type { AuthProviderDescriptor, UserRegistrationStatus } from "./contracts/types";
 
@@ -113,6 +115,11 @@ export function buildAuthProviders() {
   }
 
   const oauthProviderCount = providers.length;
+
+  // Login silencioso na aba do Microsoft Teams (docs/teams-app.md): não é botão na tela, só o
+  // componente de /login dentro do Teams chama. Independe do login por senha estar ligado.
+  if (isTeamsSsoAvailable()) providers.push(buildTeamsSsoProvider());
+
   if (!isCredentialsEnabled(oauthProviderCount)) {
     return providers;
   }
@@ -178,6 +185,25 @@ export function buildAuthProviders() {
   );
 
   return providers;
+}
+
+export const TEAMS_SSO_PROVIDER_ID = "teams-sso";
+
+// Recebe o token que o Teams entregou (authentication.getAuthToken) e devolve a conta que já
+// existe no Portal com o mesmo e-mail. A validação (assinatura, aud, tid, escopo) é do use case.
+function buildTeamsSsoProvider() {
+  return Credentials({
+    id: TEAMS_SSO_PROVIDER_ID,
+    name: "Microsoft Teams",
+    credentials: { token: { type: "text" } },
+    async authorize(credentials) {
+      const token = typeof credentials?.token === "string" ? credentials.token : "";
+      const result = await verifyTeamsSsoToken({ token });
+      if (result.success) return result.data;
+      if (isBlockedAccountCode(result.error.code)) throw new BlockedAccountError(result.error.code);
+      return null;
+    },
+  });
 }
 
 export function listAvailableAuthProviders(): AuthProviderDescriptor[] {

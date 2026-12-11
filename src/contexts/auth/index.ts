@@ -7,7 +7,10 @@ export {
 export type { RevokeSessionsResult, RevokeUserSessionsInput } from "./features/session/revoke-sessions/types";
 export { getCurrentUserHandler as getCurrentUser } from "./features/session/get-current-user/handler";
 export { getCurrentUserRegistrationStatusHandler as getCurrentUserRegistrationStatus } from "./features/session/get-current-user-registration-status/handler";
-export { listAvailableAuthProviders } from "./providers";
+export { listAvailableAuthProviders, TEAMS_SSO_PROVIDER_ID } from "./providers";
+// Login silencioso na aba do Microsoft Teams (docs/teams-app.md): /login só monta o componente
+// do Teams quando as envs TEAMS_SSO_* estão configuradas.
+export { isTeamsSsoAvailable } from "./features/session/verify-teams-sso-token/config";
 export type { AuthenticatedUser, AuthProviderDescriptor, UserRegistrationStatus } from "./contracts/types";
 export type { GetCurrentUserResult } from "./features/session/get-current-user/types";
 export type { GetCurrentUserRegistrationStatusResult } from "./features/session/get-current-user-registration-status/types";

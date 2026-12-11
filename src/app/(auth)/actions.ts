@@ -10,6 +10,7 @@ import {
   resetPasswordWithToken,
   signIn,
   signOut,
+  TEAMS_SSO_PROVIDER_ID,
 } from "@/contexts/auth";
 import { isBlockedAccountCode, isMfaLoginCode } from "@/contexts/auth/contracts/login-errors";
 import { checkRateLimit, getClientIp } from "@/infrastructure/rate-limit";
@@ -78,6 +79,33 @@ export async function signInWithPasswordAction(formData: FormData) {
     if (error instanceof AuthError) {
       redirect(loginPath({ error: "invalid-credentials" }, callbackUrl));
     }
+    throw error;
+  }
+
+  redirect(postLoginPath(callbackUrl));
+}
+
+export type TeamsSignInResult = { error: "teams-sso-failed" | "too-many-attempts" } | undefined;
+
+// Login automático dentro da aba do Microsoft Teams (login/teams-sso-sign-in.tsx): o token vem
+// do getAuthToken() do Teams e é validado no provider "teams-sso" (assinatura, tenant, audience,
+// escopo — contexts/auth/features/session/verify-teams-sso-token). Só entra conta que já existe.
+// Falha comum volta como resultado (a tela mostra o login normal, sem redirect para não rodar de
+// novo em loop); conta bloqueada redireciona com o mesmo código do login por senha.
+export async function signInWithTeamsAction(formData: FormData): Promise<TeamsSignInResult> {
+  const token = String(formData.get("token") ?? "");
+  const callbackUrl = toSafeCallbackUrl(formData.get("callbackUrl"));
+
+  const byIp = await checkRateLimit(`auth.login.ip:${await clientIp()}`, LOGIN_IP_LIMIT);
+  if (!byIp.allowed) return { error: "too-many-attempts" };
+
+  try {
+    await signIn(TEAMS_SSO_PROVIDER_ID, { token, redirect: false });
+  } catch (error) {
+    if (error instanceof CredentialsSignin && isBlockedAccountCode(error.code)) {
+      redirect(loginPath({ error: error.code }, callbackUrl));
+    }
+    if (error instanceof AuthError) return { error: "teams-sso-failed" };
     throw error;
   }
 

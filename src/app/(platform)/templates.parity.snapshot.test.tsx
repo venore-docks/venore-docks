@@ -87,6 +87,7 @@ vi.mock("@/contexts/auth", () => ({
   getOwnMfaStatus: async () => ({ success: true, data: { enabled: false, recoveryCodesLeft: 0 } }),
   getOwnAccountData: async () => ({ success: true, data: { hasPassword: true } }),
   isPasswordResetAvailable: () => true,
+  isTeamsSsoAvailable: () => false,
   listAvailableAuthProviders: () => [
     { key: "google", label: "Google", kind: "oauth", enabled: true },
     { key: "password", label: "Senha", kind: "password", enabled: true },

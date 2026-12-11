@@ -1,6 +1,7 @@
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthConfig } from "next-auth";
 import { db } from "@/infrastructure/database/client";
+import { allowsFramingByOtherSites } from "@/platform/security/content-security-policy";
 import { handleUserRegistered } from "@/platform/registration/handle-user-registered";
 import { isSelfRegistrationEnabled } from "@/platform/registration/registration-settings";
 import * as schema from "./database/schema";
@@ -31,6 +32,14 @@ export const { handlers, auth, signIn, signOut, unstable_update: updateSession }
   session: {
     strategy: "jwt",
   },
+  // Portal dentro da aba do Microsoft Teams (FRAME_ANCESTORS com outro site, docs/teams-app.md):
+  // dentro do iframe o navegador só manda cookie SameSite=None. Só as opções mudam (o Auth.js
+  // mescla com os padrões, o nome do cookie continua o mesmo); a proteção contra CSRF que o Lax
+  // dava passa a ser do proxy (platform/security/cross-site-cookies.ts). Sem FRAME_ANCESTORS,
+  // nada muda.
+  ...(allowsFramingByOtherSites()
+    ? { cookies: { sessionToken: { options: { sameSite: "none", secure: true } } } as NextAuthConfig["cookies"] }
+    : {}),
   // Telas próprias: /api/auth/signin (página padrão do Auth.js, em inglês) vira /login, e erro de
   // OAuth (ex: OAuthAccountNotLinked) cai em /login?error=<tipo>, mapeado pra mensagem em PT.
   pages: {

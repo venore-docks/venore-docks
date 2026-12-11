@@ -20,11 +20,30 @@ export function resolveCspMode(raw: string | undefined): CspMode {
   return "report-only";
 }
 
+// Fonte que libera qualquer site a embutir o portal (clickjacking): `*`, só o esquema (`https:`,
+// `https://`) ou `data:`/`blob:`. Cai fora da lista com aviso, em vez de valer em silêncio — uma
+// lista colada truncada ("... https://*.office.com https://") não pode abrir o iframe pra todos.
+const OPEN_ANCESTOR_SOURCE = /^(\*|https?:(\/\/)?|data:|blob:)$/i;
+
 function frameAncestors(): string {
   const configured = process.env.FRAME_ANCESTORS?.trim();
   // Só fontes de CSP simples — nada de `;` que abriria outra diretiva.
-  if (configured && !configured.includes(";")) return configured;
-  return "'self'";
+  if (!configured || configured.includes(";")) return "'self'";
+  const sources = configured.split(/\s+/);
+  const rejected = sources.filter((source) => OPEN_ANCESTOR_SOURCE.test(source));
+  if (rejected.length > 0) {
+    console.warn(`[csp] FRAME_ANCESTORS: fontes abertas ignoradas (${rejected.join(" ")}).`);
+  }
+  const kept = sources.filter((source) => !OPEN_ANCESTOR_SOURCE.test(source));
+  return kept.length > 0 ? kept.join(" ") : "'self'";
+}
+
+// Portal emoldurado por outro site (aba do Teams): o cookie de sessão precisa de SameSite=None para
+// chegar dentro do iframe (contexts/auth/auth.config.ts), e cross-site-cookies.ts repõe a proteção.
+export function allowsFramingByOtherSites(): boolean {
+  return frameAncestors()
+    .split(" ")
+    .some((source) => source !== "'self'" && source !== "'none'");
 }
 
 export function buildBaselinePolicy(): string {

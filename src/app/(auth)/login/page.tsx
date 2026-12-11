@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { isPasswordResetAvailable, listAvailableAuthProviders } from "@/contexts/auth";
+import { isPasswordResetAvailable, isTeamsSsoAvailable, listAvailableAuthProviders } from "@/contexts/auth";
 import { superadminExists } from "@/contexts/rbac";
 import { toSafeCallbackUrl } from "@/platform/auth-flow/safe-callback-url";
 import { isSelfRegistrationEnabled } from "@/platform/registration/registration-settings";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { signInWithPasswordAction, signInWithProviderAction, signUpWithPasswordAction } from "../actions";
 import { PasswordInput } from "@/components/password-input";
+import { TeamsSsoSignIn } from "./teams-sso-sign-in";
 import { renderTemplate, resolveTemplateContext, resolveTemplateVariant } from "@/platform/theme-rendering/render-template";
 
 // Só mensagens conhecidas, por código — antes `?error=` aceitava texto livre e qualquer um montava
@@ -23,6 +24,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   account_removed: "Conta removida.",
   mfa_required: "Esta conta usa verificação em duas etapas: informe também o código do app autenticador.",
   mfa_invalid: "Código de verificação inválido. Use o código atual do app ou um código de recuperação.",
+  "teams-sso-failed": "Não foi possível entrar pela conta do Microsoft Teams. Use uma das opções abaixo.",
   "auth.registration.invalid_email": "Informe um email válido.",
   "auth.registration.invalid_name": "Informe seu nome.",
   "auth.registration.weak_password": "A senha precisa ter ao menos 8 caracteres.",
@@ -71,6 +73,10 @@ export default async function LoginPage({
           </Link>
         </p>
       ) : null}
+
+      {/* Aba do Microsoft Teams: tenta entrar sozinho com a conta do Teams (docs/teams-app.md).
+          Com erro na URL não tenta de novo, para não entrar em loop. */}
+      {isTeamsSsoAvailable() ? <TeamsSsoSignIn callbackUrl={callbackUrl} skip={Boolean(error)} /> : null}
 
       {noticeMessage ? (
         <p className="rounded-control border border-border bg-accent/14 px-3 py-2 text-xs text-foreground">{noticeMessage}</p>

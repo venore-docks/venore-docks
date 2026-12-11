@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { BREADCRUMB_PATHNAME_HEADER } from "@/platform/breadcrumbs/pathname-header";
 import { INSTALL_PATH_HEADER, INSTALL_QUERY_PARAM, installPagePath } from "@/platform/installable-apps/apps-policy";
 import { buildCspHeaders, generateNonce, resolveCspMode } from "@/platform/security/content-security-policy";
+import { stripCrossSiteCookies } from "@/platform/security/cross-site-cookies";
 import { stripInboundThemeHeaders } from "@/platform/theme-preview/strip-inbound-theme-headers";
 import { pageCacheResponseHeaders, pageCacheSecondsFor } from "@/platform/page-cache/page-cache";
 
@@ -18,8 +19,15 @@ import { pageCacheResponseHeaders, pageCacheSecondsFor } from "@/platform/page-c
 //    páginas já usam). O Next aplica o nonce nos próprios <script> lendo o header da request.
 // 3. Remover headers `x-venore-theme-*` vindos de fora (canal interno do tema v8, spec §6) — o
 //    override de preview só existe via cookie assinado, nunca por header.
+// 6. Request vinda de outro site só leva o cookie de sessão em navegação GET (security/cross-site-
+//    cookies.ts): é o que mantém a proteção do SameSite=Lax com o cookie em SameSite=None (aba do
+//    Teams). Em /api o proxy só roda para request cross-site (matcher abaixo) e só faz isso.
 export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
+  const strippedCookies = stripCrossSiteCookies(request.method, requestHeaders);
+  if (request.nextUrl.pathname.startsWith("/api/")) {
+    return strippedCookies ? NextResponse.next({ request: { headers: requestHeaders } }) : NextResponse.next();
+  }
   stripInboundThemeHeaders(requestHeaders);
   requestHeaders.set(BREADCRUMB_PATHNAME_HEADER, request.nextUrl.pathname);
 
@@ -65,5 +73,12 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Exclui assets estáticos e rotas de API — breadcrumb e CSP só existem pra página renderizada
   // (docs/proxy.md — "Negative matching").
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // /api entra só com Sec-Fetch-Site: cross-site (item 6): o proxy segura o corpo da request
+  // (proxyClientMaxBodySize, 10MB), e upload de mídia e áudio do worker passam disso — esses vêm
+  // do próprio Portal (same-origin) ou de servidor (sem o header) e continuam fora do proxy.
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico).*)",
+    // Literal de propósito: o matcher é lido estaticamente no build (docs/proxy.md — "Matcher").
+    { source: "/api/:path*", has: [{ type: "header", key: "sec-fetch-site", value: "cross-site" }] },
+  ],
 };

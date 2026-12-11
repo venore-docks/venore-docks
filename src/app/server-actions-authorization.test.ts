@@ -18,6 +18,8 @@ const SRC_ROOT = path.resolve(__dirname, "..");
 const PUBLIC_ACTIONS = new Set([
   "app/(auth)/actions.ts#signInWithProviderAction",
   "app/(auth)/actions.ts#signInWithPasswordAction",
+  // Login pela aba do Teams: a autorização é o token do Entra validado no provider "teams-sso".
+  "app/(auth)/actions.ts#signInWithTeamsAction",
   // Cadastro de visitante: grava o usuário quando o autocadastro está ligado — é o propósito.
   "app/(auth)/actions.ts#signUpWithPasswordAction",
   "app/(auth)/actions.ts#signOutAction",
