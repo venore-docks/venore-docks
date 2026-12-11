@@ -148,7 +148,7 @@ test.describe.serial("primeiro acesso", () => {
     expect(exported.account.email).toBe(member);
     expect(exported.account.passwordHash).toBeUndefined();
 
-    await page.getByPlaceholder("Digite seu e-mail para confirmar").fill(member);
+    await page.getByLabel("Confirme seu e-mail").fill(member);
     await page.locator('form:has(button:has-text("Excluir minha conta")) input[name="password"]').fill("senha-membro-1");
     await page.getByRole("button", { name: "Excluir minha conta" }).click();
     await page.waitForURL((url) => url.pathname === "/");
