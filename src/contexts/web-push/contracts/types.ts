@@ -20,6 +20,12 @@ export type WebPushPayload = {
   source?: string;
 };
 
+export type SendPushOptions = {
+  // Pula as inscrições de navegador Android. `notify()` liga isto quando o app nativo (FCM) já entregou na mesma
+  // conta: no celular com o app, o push web chegaria em dobro.
+  skipAndroid?: boolean;
+};
+
 export type SaveSubscriptionResult = OperationResult<{ id: string }>;
 export type DeleteSubscriptionResult = OperationResult<{ deleted: number }>;
 export type SendPushResult = OperationResult<{ sent: number; pruned: number }>;

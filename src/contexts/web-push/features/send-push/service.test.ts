@@ -11,9 +11,12 @@ vi.mock("../../shared/store", () => ({
   deleteById: (...a: unknown[]) => deleteById(...a),
 }));
 
-function sub(id: string) {
-  return { id, endpoint: `https://fcm.googleapis.com/fcm/send/${id}`, p256dh: "p", auth: "a" };
+function sub(id: string, userAgent: string | null = null) {
+  return { id, endpoint: `https://fcm.googleapis.com/fcm/send/${id}`, p256dh: "p", auth: "a", userAgent };
 }
+
+const ANDROID_UA = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+const WINDOWS_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 describe("sendPushToActor", () => {
   beforeEach(() => {
@@ -34,6 +37,19 @@ describe("sendPushToActor", () => {
     expect(sendNotification).toHaveBeenCalledTimes(2);
     expect(result).toEqual({ success: true, data: { sent: 2, pruned: 0 } });
     expect(deleteById).toHaveBeenCalledWith([]);
+  });
+
+  it("skipAndroid deixa de fora só as inscrições de navegador Android, sem podá-las", async () => {
+    listByActor.mockResolvedValue([sub("android", ANDROID_UA), sub("pc", WINDOWS_UA), sub("sem-ua")]);
+    const { sendPushToActor } = await import("./service");
+
+    const skipped = await sendPushToActor("actor-1", { title: "t", body: "b" }, { skipAndroid: true });
+    expect(skipped).toEqual({ success: true, data: { sent: 2, pruned: 0 } });
+    expect(sendNotification.mock.calls.map(([s]) => (s as { endpoint: string }).endpoint)).not.toContain("https://fcm.googleapis.com/fcm/send/android");
+
+    sendNotification.mockClear();
+    const all = await sendPushToActor("actor-1", { title: "t", body: "b" });
+    expect(all).toEqual({ success: true, data: { sent: 3, pruned: 0 } });
   });
 
   it("nunca chama endpoint fora da allowlist e o poda", async () => {

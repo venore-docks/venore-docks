@@ -39,7 +39,23 @@ describe("notify", () => {
 
   it("entrega quando todos os gates passam", async () => {
     expect(await notify(base)).toEqual({ success: true, data: { delivered: true, sent: 2, pruned: 1 } });
-    expect(push).toHaveBeenCalledWith("u1", expect.objectContaining({ source: "academy", title: "T" }));
+    expect(push).toHaveBeenCalledWith("u1", expect.objectContaining({ source: "academy", title: "T" }), { skipAndroid: false });
+  });
+
+  it("com o app nativo entregue, o Web Push pula as inscrições Android", async () => {
+    nativeOn.mockReturnValue(true);
+    await notify(base);
+    expect(push).toHaveBeenCalledWith("u1", expect.anything(), { skipAndroid: true });
+  });
+
+  it("sem aparelho nativo que recebeu, o Android volta a receber pelo navegador", async () => {
+    nativeOn.mockReturnValue(true);
+    nativePush.mockResolvedValue({ success: true, data: { sent: 0, pruned: 1 } });
+    await notify(base);
+    expect(push).toHaveBeenLastCalledWith("u1", expect.anything(), { skipAndroid: false });
+    nativePush.mockResolvedValue({ success: false, error: { code: "x", message: "y" } });
+    await notify(base);
+    expect(push).toHaveBeenLastCalledWith("u1", expect.anything(), { skipAndroid: false });
   });
 
   it("descarta com global desligado", async () => {

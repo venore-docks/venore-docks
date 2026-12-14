@@ -7,6 +7,7 @@ export type StoredSubscription = {
   endpoint: string;
   p256dh: string;
   auth: string;
+  userAgent: string | null;
 };
 
 export async function upsertSubscription(input: {
@@ -42,6 +43,7 @@ export async function listByActor(actorId: string): Promise<StoredSubscription[]
       endpoint: pushSubscriptions.endpoint,
       p256dh: pushSubscriptions.p256dh,
       auth: pushSubscriptions.auth,
+      userAgent: pushSubscriptions.userAgent,
     })
     .from(pushSubscriptions)
     .where(eq(pushSubscriptions.actorId, actorId));

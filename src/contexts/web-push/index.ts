@@ -7,4 +7,5 @@ export type {
   SaveSubscriptionResult,
   DeleteSubscriptionResult,
   SendPushResult,
+  SendPushOptions,
 } from "./contracts/types";

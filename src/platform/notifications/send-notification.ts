@@ -41,28 +41,34 @@ export async function notify(input: NotificationInput): Promise<NotifyResult> {
     const native = isNativePushEnabled();
     if (!web && !native) return discard("no_channel");
 
-    // Web Push (navegador/PWA) e push nativo (app Android via FCM): cada canal falha sozinho, sem derrubar o outro.
-    const [webResult, nativeResult] = await Promise.all([
-      web
-        ? sendPushToActor(input.actorId, {
+    // Push nativo (app Android via FCM) PRIMEIRO, depois Web Push (navegador/PWA); cada canal falha sozinho, sem
+    // derrubar o outro. Se o app nativo entregou em algum aparelho, o Web Push pula as inscrições de navegador
+    // Android: quem tem o app e também ativou os avisos no navegador do celular recebia tudo em dobro. Se o nativo
+    // não entregou (app desinstalado, token morto, falha de rede), o Android volta a receber pelo navegador.
+    const nativeResult = native
+      ? await sendNativePushToActor(input.actorId, {
+          title: input.title,
+          body: input.body,
+          url: input.url,
+          tag: input.tag,
+          source: input.source,
+        })
+      : null;
+    const nativeDelivered = nativeResult?.success === true && nativeResult.data.sent > 0;
+    const webResult = web
+      ? await sendPushToActor(
+          input.actorId,
+          {
             title: input.title,
             body: input.body,
             url: input.url,
             tag: input.tag,
             icon: input.icon,
             source: input.source,
-          })
-        : null,
-      native
-        ? sendNativePushToActor(input.actorId, {
-            title: input.title,
-            body: input.body,
-            url: input.url,
-            tag: input.tag,
-            source: input.source,
-          })
-        : null,
-    ]);
+          },
+          { skipAndroid: nativeDelivered },
+        )
+      : null;
     const results = [webResult, nativeResult].filter((r): r is NonNullable<typeof r> => r !== null);
     const okResults = results.filter((r) => r.success);
     // Só é erro se TODOS os canais ativos falharam.

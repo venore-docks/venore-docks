@@ -1,7 +1,8 @@
 import webpush from "web-push";
 import { isAllowedPushEndpoint } from "../../shared/push-endpoint";
 import { deleteById, listByActor } from "../../shared/store";
-import type { SendPushResult, WebPushPayload } from "../../contracts/types";
+import { isAndroidUserAgent } from "../../shared/user-agent";
+import type { SendPushOptions, SendPushResult, WebPushPayload } from "../../contracts/types";
 
 // Configura o VAPID uma vez. Sem as chaves no ambiente, `enabled` fica false e sendPushToActor
 // vira no-op (nunca derruba quem chama — push é acessório).
@@ -25,10 +26,12 @@ export function isWebPushEnabled(): boolean {
 
 // Envia uma notificação para TODOS os devices inscritos de um usuário. Inscrições que o serviço
 // de push rejeita como mortas (404/410) são apagadas. Best-effort — erro de envio nunca propaga.
-export async function sendPushToActor(actorId: string, payload: WebPushPayload): Promise<SendPushResult> {
+// `skipAndroid`: deixa de fora as inscrições de navegador Android (o app nativo já cobriu o celular).
+export async function sendPushToActor(actorId: string, payload: WebPushPayload, options: SendPushOptions = {}): Promise<SendPushResult> {
   if (!enabled) return { success: true, data: { sent: 0, pruned: 0 } };
 
-  const subs = await listByActor(actorId);
+  const all = await listByActor(actorId);
+  const subs = options.skipAndroid ? all.filter((sub) => !isAndroidUserAgent(sub.userAgent)) : all;
   if (subs.length === 0) return { success: true, data: { sent: 0, pruned: 0 } };
 
   const body = JSON.stringify(payload);
