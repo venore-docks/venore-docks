@@ -14,6 +14,9 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+### Added
+- `@venore/plugin-fem-patrimonio` **v0.1.0** (novo, MIT, key `patrimonio`), ligado na instância `portal-colaborador`. Equipamentos com etiqueta QR (`/q/<código>`), ficha com histórico de intervenções e estorno; valores só para quem tem `patrimonio.custos.ver`. Schema próprio `patrimonio` (a migration roda ao instalar em `/admin/plugins`).
+
 ## [0.9.54] - 2026-12-09
 
 ### Added
