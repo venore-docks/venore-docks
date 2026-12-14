@@ -200,6 +200,9 @@ function buildTeamsSsoProvider() {
       const token = typeof credentials?.token === "string" ? credentials.token : "";
       const result = await verifyTeamsSsoToken({ token });
       if (result.success) return result.data;
+      // Só o código do motivo (token inválido, audience, escopo, conta não encontrada...), sem
+      // token nem e-mail: é o que diz se falta algo na configuração do Entra.
+      console.warn(`[auth] teams-sso recusado: ${result.error.code}`);
       if (isBlockedAccountCode(result.error.code)) throw new BlockedAccountError(result.error.code);
       return null;
     },

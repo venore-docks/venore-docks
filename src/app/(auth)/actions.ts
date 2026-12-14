@@ -43,6 +43,12 @@ function loginPath(params: Record<string, string>, callbackUrl: string | null): 
   return `/login?${search.toString()}`;
 }
 
+// Texto vindo do navegador para o log: uma linha só, sem caractere de controle, com tamanho limitado.
+function logText(value: FormDataEntryValue | null, max: number): string {
+  if (typeof value !== "string") return "";
+  return value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, max);
+}
+
 export async function signInWithProviderAction(formData: FormData) {
   const provider = String(formData.get("provider") ?? "");
   const callbackUrl = toSafeCallbackUrl(formData.get("callbackUrl"));
@@ -92,12 +98,21 @@ export type TeamsSignInResult = { error: "teams-sso-failed" | "too-many-attempts
 // escopo — contexts/auth/features/session/verify-teams-sso-token). Só entra conta que já existe.
 // Falha comum volta como resultado (a tela mostra o login normal, sem redirect para não rodar de
 // novo em loop); conta bloqueada redireciona com o mesmo código do login por senha.
+// Sem token e com "clientError": o getAuthToken() falhou no Teams (no celular, por exemplo) e a
+// tela só avisa o motivo, que fica no log do servidor para diagnosticar a configuração do Entra.
 export async function signInWithTeamsAction(formData: FormData): Promise<TeamsSignInResult> {
   const token = String(formData.get("token") ?? "");
   const callbackUrl = toSafeCallbackUrl(formData.get("callbackUrl"));
 
   const byIp = await checkRateLimit(`auth.login.ip:${await clientIp()}`, LOGIN_IP_LIMIT);
   if (!byIp.allowed) return { error: "too-many-attempts" };
+
+  if (!token) {
+    const clientError = logText(formData.get("clientError"), 300) || "sem token";
+    const clientType = logText(formData.get("clientType"), 20) || "desconhecido";
+    console.warn(`[auth] teams-sso: getAuthToken falhou no Teams (${clientType}): ${clientError}`);
+    return { error: "teams-sso-failed" };
+  }
 
   try {
     await signIn(TEAMS_SSO_PROVIDER_ID, { token, redirect: false });

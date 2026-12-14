@@ -95,8 +95,13 @@ da request, e upload grande do próprio Portal não pode passar por ele). As Ser
 
 A tela de login da Microsoft não abre em iframe. Em vez dela, dentro da aba:
 
-1. `/login` detecta que está num iframe e carrega `@microsoft/teams-js` (`app/(auth)/login/teams-sso-sign-in.tsx`).
-2. `app.initialize()` → `authentication.getAuthToken()` devolve o token do usuário já logado no Teams.
+1. `/login` sempre carrega `@microsoft/teams-js` (`app/(auth)/login/teams-sso-sign-in.tsx`) e chama
+   `app.initialize()`, sem detectar iframe nem user agent. No Teams web/desktop o Portal está num iframe; no Teams
+   do celular (Android/iOS) está numa tela própria do app (webview, sem iframe) e o SDK fala pela ponte nativa.
+   Fora do Teams o `initialize()` falha na hora (ou em 3 s, dentro de outro iframe) e nada aparece na tela.
+2. `authentication.getAuthToken()` devolve o token do usuário já logado no Teams. Se falhar, o erro vai para o log
+   do servidor (`[auth] teams-sso: getAuthToken falhou no Teams (<android|ios|web|desktop>): <mensagem>`); token
+   recusado no servidor aparece como `[auth] teams-sso recusado: <código>`.
 3. A action `signInWithTeamsAction` entra pelo provedor `teams-sso` (Credentials do Auth.js), que valida o token
    (`contexts/auth/features/session/verify-teams-sso-token`): assinatura RS256 pelas chaves do tenant
    (`https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys`), `exp`, `tid` e `iss` do tenant, `aud` = Client
