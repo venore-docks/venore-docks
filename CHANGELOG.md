@@ -14,6 +14,8 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+## [0.9.55] - 2026-12-15
+
 ### Added
 - Caixa de avisos do site: contexto `inbox` (tabela `inbox.notifications`, migração 0061; reversão manual em `docs/migrations-down/0061_inbox.sql`), `notifyInbox()` em `@venore/plugin-sdk/notifications` para qualquer plugin (gates de plugin ativo e silenciado; não é push nem e-mail), avisos repetidos não lidos agrupados por `groupKey`, página `/avisos` (abrir marca como lido e leva ao link, só caminho interno) e o alerta do cabeçalho passa a contar os avisos não lidos, antes dos alertas de plugin. Limpeza diária dos avisos lidos há mais de 90 dias (`inbox.sweep-read`).
 - `@venore/plugin-fem-licenciamento` **v0.1.0** (novo, key `licenciamento`), sem instância própria (entra no "vanilla"). Licenciamento de pastores: pré-cadastro do candidato com link do formulário, formulário discursivo editável e versionado preenchido no sistema, devolução para ajuste, entrevista, aprovação ou não aprovação, avisos por push a cada etapa. Schema próprio `licenciamento` (a migration roda ao instalar em `/admin/plugins`).
