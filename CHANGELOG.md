@@ -20,7 +20,7 @@ continuam propagando por merge.
 - `@venore/plugin-fem-patrimonio` **v0.1.0** (novo, MIT, key `patrimonio`), ligado na instância `portal-colaborador`. Equipamentos com etiqueta QR (`/q/<código>`), ficha com histórico de intervenções e estorno; valores só para quem tem `patrimonio.custos.ver`. Schema próprio `patrimonio` (a migration roda ao instalar em `/admin/plugins`).
 
 ### Changed
-- Bump `@venore/plugin-fem-planner` para **v0.4.0** (exige a caixa de avisos acima): papéis no planner, tarefa ligada a chamado com estado e prazo, plano de atendimento para o solicitante e avisos no site. Migrations 0002 e 0003 do plugin.
+- Bump `@venore/plugin-fem-planner` para **v0.4.1** (a v0.4.0 importava um módulo `server-only` nas contributions e quebrava os testes de integração; exige a caixa de avisos acima): papéis no planner, tarefa ligada a chamado com estado e prazo, plano de atendimento para o solicitante e avisos no site. Migrations 0002 e 0003 do plugin.
 - Bump `@venore/plugin-colabora` para **v1.50.0**: integração com o Planner v0.4.0 (Histórico, aviso ao concluir, "Planejado em", plano de atendimento). Migration 0006 do plugin.
 
 ## [0.9.54] - 2026-12-09
