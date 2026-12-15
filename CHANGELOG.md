@@ -14,6 +14,9 @@ continuam propagando por merge.
 
 ## [Unreleased]
 
+### Fixed
+- Instalar plugin em `/admin/plugins` na Vercel falhava com "Can't find meta/_journal.json": a pasta `migrations/` do pacote é lida do disco em runtime e o file tracing não a levava para a função serverless. `next.config.ts` inclui `node_modules/@venore/plugin-*/migrations/**` no trace de `/admin/plugins` (`outputFileTracingIncludes`).
+
 ## [0.9.55] - 2026-12-15
 
 ### Added

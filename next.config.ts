@@ -17,6 +17,13 @@ const nextConfig: NextConfig = {
   // carregado do node_modules em runtime em vez de passar pelo bundler.
   serverExternalPackages: ["heic-decode", "libheif-js"],
   allowedDevOrigins: ["192.168.6.8"],
+  // A instalação de plugin (/admin/plugins → platform/plugin-engine/run-plugin-migrations.ts) lê
+  // a pasta migrations/ do pacote no disco, em runtime; ninguém a importa, então o tracing não a
+  // leva para a função serverless (na Vercel dava "Can't find meta/_journal.json").
+  outputFileTracingIncludes: {
+    "/admin/plugins": ["./node_modules/@venore/plugin-*/migrations/**/*"],
+    "/admin/plugins/**": ["./node_modules/@venore/plugin-*/migrations/**/*"],
+  },
   experimental: {
     serverActions: {
       bodySizeLimit: "10mb",
