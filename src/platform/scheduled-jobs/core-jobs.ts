@@ -1,5 +1,6 @@
 import { deleteStalePasswordResetTokens } from "@/contexts/auth";
 import { processScheduledEntries, flushEntryViews } from "@/contexts/cms";
+import { sweepReadInboxNotifications } from "@/contexts/inbox";
 import { reconcileOrphanUploads } from "@/contexts/media";
 import { processPendingSpeech } from "@/contexts/speech";
 import { deleteExpiredRateLimits } from "@/infrastructure/rate-limit";
@@ -27,6 +28,7 @@ export const CORE_SCHEDULED_JOBS: ScheduledJob[] = [
     intervalMinutes: 24 * 60,
     run: async () => ({ success: true, data: await runObservabilityRetention() }),
   },
+  { key: "inbox.sweep-read", intervalMinutes: 24 * 60, run: async () => ({ success: true, data: await sweepReadInboxNotifications() }) },
   { key: "media.reconcile-orphan-uploads", intervalMinutes: 6 * 60, run: async () => ({ success: true, data: await reconcileOrphanUploads() }) },
   { key: "media.sweep-soft-deleted", intervalMinutes: 24 * 60, run: async () => ({ success: true, data: await sweepSoftDeletedMedia() }) },
   { key: "platform.rate-limit-cleanup", intervalMinutes: 60, run: async () => ({ success: true, data: await deleteExpiredRateLimits() }) },
