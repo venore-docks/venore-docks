@@ -61,7 +61,7 @@
     "@venore/plugin-erasto-league": "git+https://github.com/venore-docks/venore-plugin-erasto-league.git#v0.42.2",
     "@venore/plugin-fem-aniversariantes": "git+https://github.com/venore-docks/venore-plugin-fem-aniversariantes.git#v1.3.0",
     "@venore/plugin-fem-calendario-letivo": "git+https://github.com/venore-docks/venore-plugin-fem-calendario-letivo.git#v0.5.0",
-    "@venore/plugin-fem-entregas": "git+https://github.com/venore-docks/venore-plugin-fem-entregas.git#v0.2.0",
+    "@venore/plugin-fem-entregas": "git+https://github.com/venore-docks/venore-plugin-fem-entregas.git#v0.3.0",
     "@venore/plugin-fem-galeria-fotos": "git+https://github.com/venore-docks/venore-plugin-fem-galeria-fotos.git#v2.2.0",
     "@venore/plugin-fem-indicadores": "git+https://github.com/venore-docks/venore-plugin-fem-indicadores.git#v1.3.0",
     "@venore/plugin-fem-licenciamento": "git+https://github.com/venore-docks/venore-plugin-fem-licenciamento.git#v0.2.0",
