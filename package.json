@@ -66,7 +66,7 @@
     "@venore/plugin-fem-indicadores": "git+https://github.com/venore-docks/venore-plugin-fem-indicadores.git#v1.3.0",
     "@venore/plugin-fem-licenciamento": "git+https://github.com/venore-docks/venore-plugin-fem-licenciamento.git#v0.2.0",
     "@venore/plugin-fem-listas-materiais": "git+https://github.com/venore-docks/venore-plugin-fem-listas-materiais.git#v0.6.0",
-    "@venore/plugin-fem-patrimonio": "git+https://github.com/venore-docks/venore-plugin-fem-patrimonio.git#v0.7.0",
+    "@venore/plugin-fem-patrimonio": "git+https://github.com/venore-docks/venore-plugin-fem-patrimonio.git#v0.8.0",
     "@venore/plugin-fem-planner": "git+https://github.com/venore-docks/venore-plugin-fem-planner.git#v0.5.0",
     "@venore/plugin-fem-testes-vocacionais": "git+https://github.com/venore-docks/venore-plugin-fem-testes-vocacionais.git#v0.4.0",
     "@venore/plugin-fem-transmissao": "git+https://github.com/venore-docks/venore-plugin-fem-transmissao.git#v1.14.0",
