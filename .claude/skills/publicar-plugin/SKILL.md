@@ -7,7 +7,8 @@ description: Publica uma versão nova de um plugin (venore-plugin-*) ou tema (ve
 
 Pré-requisito: a mudança já foi validada contra o core (skill `trabalhar-em-plugin`, passo 3) e comitada no repo
 do pacote. Push e tag são publicação: **só com autorização do usuário nesta conversa** — peça uma vez, com o número da
-versão e o que muda.
+versão e o que muda. Essa autorização cobre a cadeia inteira (push do pacote, tag, bump no core **e o push do bump na
+`main` do core**): não pergunte de novo a cada etapa.
 
 ## 1. Versão (no repo do pacote, `../venore-<tipo>-<nome>`)
 - Semver a partir da última tag: correção → patch, recurso → minor, quebra de contrato → major.
@@ -30,11 +31,13 @@ versão e o que muda.
   ser **público** no GitHub, senão a instalação na Vercel falha.
 
 ## 3. Bump no core
-Só com a tag existindo (apontar para tag inexistente quebra a instalação). Siga a skill `bump-plugin` inteira.
+Só com a tag existindo (apontar para tag inexistente quebra a instalação). Siga a skill `bump-plugin` inteira; o push
+do bump (que ela deixa para quando o usuário pedir) já está autorizado pelo pedido de publicar.
 
 ## 4. Fechamento
 Diga em poucas linhas: versão, tag, commit do bump e o que falta para chegar ao ar.
-- **Instâncias na Vercel**: deploy automático quando o bump chega na `main` do core (migrations no `prebuild`).
+- **Instâncias na Vercel**: deploy automático quando o bump chega na `main` do core (migrations no `prebuild`). Não
+  acompanhe nem consulte o deploy (nem build, nem logs): termine o fechamento no push do bump.
 - **Instância em servidor próprio** (ex.: `broadcast-fem`, `venore.service` no servidor stream): passe os comandos
   — como o usuário do app, na pasta do app: `git pull --ff-only`, `npm install --no-audit --no-fund`,
   `npm run build`; depois reiniciar o `venore.service`. Confira `VENORE_INSTANCE` no `.env` do servidor.
